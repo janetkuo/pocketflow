@@ -325,6 +325,36 @@ def check_business_logic():
     const pendingConfirm = showConfirmDialog({ title: 'Confirm', message: 'Proceed?' });
     resolveConfirmDialog(true);
 
+    // Check backup conflict detection, ledger summary, and demo snapshot guard
+    const summary = getLedgerSummary([
+      { date: '2026-11-10', amount: 10 },
+      { date: '2026-11-19', amount: 20 }
+    ], [{ id: 'rec_1' }]);
+    if (summary.txCount !== 2 || summary.recCount !== 1 || summary.latestDate !== '2026-11-19') {
+      throw new Error('getLedgerSummary failed: ' + JSON.stringify(summary));
+    }
+    if (hasCloudConflict(null, null, null)) {
+      throw new Error('hasCloudConflict should be false when no cloud file exists');
+    }
+    if (!hasCloudConflict({ modifiedTime: '2026-11-21T10:00:00Z', headRevisionId: 'rev_2' }, '2026-11-21T10:00:00Z', 'rev_1')) {
+      throw new Error('hasCloudConflict should detect revision mismatch');
+    }
+    if (!hasCloudConflict({ modifiedTime: '2026-11-21T10:00:00Z', headRevisionId: 'rev_1' }, null, null)) {
+      throw new Error('hasCloudConflict should detect unsynced device');
+    }
+    if (hasCloudConflict({ modifiedTime: '2026-11-21T10:00:00Z', headRevisionId: 'rev_1' }, '2026-11-21T10:00:00Z', 'rev_1')) {
+      throw new Error('hasCloudConflict should be false when revision and time match');
+    }
+    if (canSaveSafetySnapshot(true, [{ id: '1' }], [])) {
+      throw new Error('canSaveSafetySnapshot must be false in demo mode');
+    }
+    if (canSaveSafetySnapshot(false, [], [])) {
+      throw new Error('canSaveSafetySnapshot must be false when ledger is empty');
+    }
+    if (!canSaveSafetySnapshot(false, [{ id: '1' }], [])) {
+      throw new Error('canSaveSafetySnapshot should be true for non-empty real data');
+    }
+
     'OK'
     """
     proc = subprocess.run(['osascript', '-l', 'JavaScript', '-e', test_logic], capture_output=True, text=True)

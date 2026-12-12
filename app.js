@@ -16,6 +16,9 @@ const GDRIVE_TOKEN_KEY = 'pocketflow_gdrive_token';
 const GDRIVE_TOKEN_EXPIRES_KEY = 'pocketflow_gdrive_token_expires';
 const GDRIVE_USER_EMAIL_KEY = 'pocketflow_gdrive_user_email';
 const GDRIVE_CONNECTED_KEY = 'pocketflow_gdrive_connected';
+const GDRIVE_LAST_REVISION_KEY = 'pocketflow_gdrive_last_revision';
+const DEVICE_ID_KEY = 'pocketflow_device_id';
+const SAFETY_SNAPSHOT_KEY = 'pocketflow_safety_snapshot_v1';
 const DEFAULT_GDRIVE_CLIENT_ID = '592001205133-6f41prs5p41s92e61pae5eb34rs05as2.apps.googleusercontent.com';
 
 // Google Drive Auth State (Access Token kept strictly in memory)
@@ -224,6 +227,24 @@ const I18N = {
     gdriveRestoreSuccess: '🎉 Data restored from Google Drive successfully!',
     gdriveRestoreError: (err) => `Failed to restore from Google Drive: ${err}`,
     gdriveOverwriteConfirm: (cloudDate) => `A newer backup (${cloudDate}) exists on Google Drive from another session.\nDo you want to overwrite it with this device's data?`,
+    gdriveDemoBackupBlocked: 'Cannot backup sample demo data to Google Drive. Clear demo data or restore from cloud first.',
+    gdriveEmptyBackupConfirm: 'Your local ledger is currently empty (0 transactions).\nAre you sure you want to overwrite Google Drive with an empty ledger?',
+    gdriveConflictTitle: 'Cloud Backup Conflict Detected',
+    gdriveConflictDetail: ({ cloudDate, cloudCount, cloudLatest, cloudSource, localCount, localLatest, localSync }) =>
+      `Cloud backup (${cloudSource}): ${cloudCount} transactions (latest: ${cloudLatest || '-'}), updated ${cloudDate}.\nThis device: ${localCount} transactions (latest: ${localLatest || '-'}), last synced ${localSync || 'never'}.\n\nOverwrite the cloud backup with this device's data?`,
+    gdriveConflictSameDevice: 'same device',
+    gdriveConflictOtherDevice: 'another device',
+    gdriveOverwriteConfirmBtn: 'Overwrite Cloud',
+    gdriveOverwriteCancelBtn: 'Cancel (Restore First)',
+    gdriveCloudNewerNotice: '⚠️ A newer backup exists on Google Drive. Restore first before backing up on this device.',
+    gdriveHistoryBtn: 'Cloud Version History',
+    gdriveHistoryTitle: 'Recent Cloud Versions',
+    gdriveHistoryLoading: 'Loading versions...',
+    gdriveHistoryEmpty: 'No version history available yet.',
+    gdriveHistoryCurrent: 'Current',
+    gdriveHistoryRestoreBtn: 'Restore',
+    gdriveHistoryLoadError: (err) => `Failed to load version history: ${err}`,
+    closeBtn: 'Close',
     gdriveClientIdPlaceholder: 'Using built-in default (optional custom Client ID)',
 
     backupTitle: 'Backup & Transfer',
@@ -238,10 +259,18 @@ const I18N = {
     clearConfirm: 'Are you sure you want to clear all records and recurring rules? You will start with a fresh, private ledger!',
 
     reloadDemoBtn: 'Reload Demo Sample Data',
+    reloadDemoConfirm: (txCount, recCount) => `You currently have ${txCount} transactions and ${recCount} recurring rules.\nLoading sample demo data will replace your local ledger (a quick restore snapshot will be saved first).\nContinue?`,
+    reloadDemoConfirmBtn: 'Load Demo Data',
     importConfirm: (count) => `Successfully read backup file with ${count} transactions.\nDo you want to import and replace current data?`,
+    importDemoWarning: '\n\n⚠️ Note: This file was exported in Demo Preview mode.',
     importSuccess: '🎉 Data restored successfully!',
     importInvalid: 'Invalid backup file format.',
     importError: 'Failed to parse JSON file.',
+    safetySnapshotTitle: 'Pre-Overwrite Safety Snapshot',
+    safetySnapshotDesc: (time, count) => `Saved ${time} (${count} transactions) before your last reset, import, or restore.`,
+    safetySnapshotRestoreBtn: 'Restore Snapshot Before Last Change',
+    safetySnapshotRestoreConfirm: (time, count) => `Restore your pre-overwrite snapshot from ${time} (${count} transactions)?`,
+    safetySnapshotRestored: '✅ Restored pre-overwrite snapshot!',
 
     pwaUpdateText: 'New version ready! Tap to update',
     pwaUpdateBtn: 'Update Now',
@@ -457,6 +486,24 @@ const I18N = {
     gdriveRestoreSuccess: '🎉 已成功自 Google 雲端硬碟還原資料！',
     gdriveRestoreError: (err) => `自 Google 雲端硬碟還原失敗：${err}`,
     gdriveOverwriteConfirm: (cloudDate) => `雲端已有更新的備份（${cloudDate}），可能是由其他裝置上傳。\n確定要以目前裝置的資料覆蓋雲端備份嗎？`,
+    gdriveDemoBackupBlocked: '目前為展示範例資料，禁止直接備份覆蓋雲端正式帳本。請先清空範例或從雲端還原。',
+    gdriveEmptyBackupConfirm: '目前本機帳本為空（0 筆交易）。\n確定要用空白帳本覆蓋 Google 雲端硬碟備份嗎？',
+    gdriveConflictTitle: '偵測到雲端有其他更新',
+    gdriveConflictDetail: ({ cloudDate, cloudCount, cloudLatest, cloudSource, localCount, localLatest, localSync }) =>
+      `雲端備份（${cloudSource}）：共 ${cloudCount} 筆交易（最新紀錄：${cloudLatest || '-'}），更新於 ${cloudDate}。\n目前裝置：共 ${localCount} 筆交易（最新紀錄：${localLatest || '-'}），上次同步：${localSync || '尚無紀錄'}。\n\n確定要用目前裝置的資料覆蓋雲端備份嗎？`,
+    gdriveConflictSameDevice: '同一裝置',
+    gdriveConflictOtherDevice: '其他裝置',
+    gdriveOverwriteConfirmBtn: '仍要覆蓋雲端',
+    gdriveOverwriteCancelBtn: '取消（建議先還原）',
+    gdriveCloudNewerNotice: '⚠️ 偵測到 Google 雲端硬碟有較新的備份，建議先從雲端還原後再備份。',
+    gdriveHistoryBtn: '瀏覽雲端歷史版本',
+    gdriveHistoryTitle: '近期雲端歷史版本',
+    gdriveHistoryLoading: '載入歷史版本中...',
+    gdriveHistoryEmpty: '尚無可用的雲端歷史版本。',
+    gdriveHistoryCurrent: '目前最新',
+    gdriveHistoryRestoreBtn: '還原此版',
+    gdriveHistoryLoadError: (err) => `載入歷史版本失敗：${err}`,
+    closeBtn: '關閉',
     gdriveClientIdPlaceholder: '目前使用內建預設（選填：輸入自訂 Client ID）',
 
     backupTitle: '資料備份與轉移',
@@ -471,10 +518,18 @@ const I18N = {
     clearConfirm: '確定要清空所有交易紀錄與固定週期收支設定嗎？清空後你將擁有一本完全乾淨的私密帳本！',
 
     reloadDemoBtn: '重新載入預設範例資料',
+    reloadDemoConfirm: (txCount, recCount) => `您目前已有 ${txCount} 筆交易與 ${recCount} 筆固定週期設定。\n載入預設範例資料將會取代目前的本機帳本（系統會先自動保留一份操作前快照）。\n確定要載入範例嗎？`,
+    reloadDemoConfirmBtn: '確定載入範例',
     importConfirm: (count) => `成功讀取備份檔！包含 ${count} 筆交易紀錄。\n確定要匯入並覆蓋目前紀錄嗎？`,
+    importDemoWarning: '\n\n⚠️ 注意：這份備份檔是在「展示預覽模式」下匯出的範例資料。',
     importSuccess: '🎉 備份還原成功！',
     importInvalid: '檔案格式不正確，找不到交易紀錄。',
     importError: '解析檔案失敗，請確認是有效的 JSON 備份檔。',
+    safetySnapshotTitle: '覆蓋前自動快照（誤刪可救回）',
+    safetySnapshotDesc: (time, count) => `已自動保留您上次清空、匯入或還原前的帳本（${time}，共 ${count} 筆交易）。`,
+    safetySnapshotRestoreBtn: '復原上一次操作前的資料',
+    safetySnapshotRestoreConfirm: (time, count) => `確定要還原 ${time} 的操作前快照（共 ${count} 筆交易）嗎？`,
+    safetySnapshotRestored: '✅ 已復原操作前的帳本資料！',
 
     pwaUpdateText: '發現新版本！點擊立即載入最新功能',
     pwaUpdateBtn: '立即更新',
@@ -1768,6 +1823,7 @@ function applyLanguage() {
   renderPaletteSelectorUI();
   renderFxRatesUI();
   updateGoogleDriveStatusUI();
+  updateSafetySnapshotUI();
 
   // Re-render UI components with localized text
   renderCategoryPicker();
@@ -3142,6 +3198,8 @@ function initEvents() {
     }
     renderFxRatesUI();
     updateGoogleDriveStatusUI();
+    updateSafetySnapshotUI();
+    checkGoogleDriveSyncStatus();
     settingsModal.classList.remove('hidden');
     settingsModal.classList.add('flex');
   });
@@ -3245,6 +3303,33 @@ function initEvents() {
     });
   }
 
+  const gdriveHistoryBtn = document.getElementById('gdrive-history-btn');
+  const gdriveRevisionsPanel = document.getElementById('gdrive-revisions-panel');
+  if (gdriveHistoryBtn && gdriveRevisionsPanel) {
+    gdriveHistoryBtn.addEventListener('click', () => {
+      if (gdriveRevisionsPanel.classList.contains('hidden')) {
+        gdriveRevisionsPanel.classList.remove('hidden');
+        loadGoogleDriveRevisions();
+      } else {
+        gdriveRevisionsPanel.classList.add('hidden');
+      }
+    });
+  }
+
+  const gdriveRevisionsCloseBtn = document.getElementById('gdrive-revisions-close-btn');
+  if (gdriveRevisionsCloseBtn && gdriveRevisionsPanel) {
+    gdriveRevisionsCloseBtn.addEventListener('click', () => {
+      gdriveRevisionsPanel.classList.add('hidden');
+    });
+  }
+
+  const restoreSafetySnapshotBtn = document.getElementById('restore-safety-snapshot-btn');
+  if (restoreSafetySnapshotBtn) {
+    restoreSafetySnapshotBtn.addEventListener('click', () => {
+      restoreSafetySnapshot();
+    });
+  }
+
   const gdriveDisconnectBtn = document.getElementById('gdrive-disconnect-btn');
   if (gdriveDisconnectBtn) {
     gdriveDisconnectBtn.addEventListener('click', () => {
@@ -3318,6 +3403,7 @@ function initEvents() {
   document.getElementById('clear-all-data-btn').addEventListener('click', async () => {
     const dict = I18N[state.lang] || I18N.en;
     if (await showConfirmDialog({ title: dict.clearDataTitle, message: dict.clearConfirm, confirmLabel: dict.clearDataBtn, danger: true })) {
+      saveSafetySnapshot('clear_all');
       state.transactions = [];
       state.recurring = [];
       state.isDemo = false;
@@ -3327,12 +3413,25 @@ function initEvents() {
       renderRecurringList();
       checkDueRecurring();
       updateDemoBanner();
+      updateSafetySnapshotUI();
       closeSettingsModal();
     }
   });
 
   // Reload demo data
-  document.getElementById('reload-demo-btn').addEventListener('click', () => {
+  document.getElementById('reload-demo-btn').addEventListener('click', async () => {
+    const dict = I18N[state.lang] || I18N.en;
+    const hasRealData = !state.isDemo && (state.transactions.length > 0 || state.recurring.length > 0);
+    if (hasRealData) {
+      const confirmed = await showConfirmDialog({
+        title: dict.reloadDemoBtn,
+        message: dict.reloadDemoConfirm(state.transactions.length, state.recurring.length),
+        confirmLabel: dict.reloadDemoConfirmBtn,
+        danger: true
+      });
+      if (!confirmed) return;
+    }
+    saveSafetySnapshot('reload_demo');
     state.transactions = [...DEMO_TRANSACTIONS];
     state.recurring = [...DEMO_RECURRING];
     state.isDemo = true;
@@ -3342,8 +3441,8 @@ function initEvents() {
     renderRecurringList();
     checkDueRecurring();
     updateDemoBanner();
-    settingsModal.classList.add('hidden');
-    settingsModal.classList.remove('flex');
+    updateSafetySnapshotUI();
+    closeSettingsModal();
   });
 
   // Add / Edit Recurring Rule Form
@@ -4368,12 +4467,69 @@ function fallbackCopy(text) {
   showCopiedSuccess();
 }
 
-// ================= DATA EXPORT & IMPORT =================
-function exportJSON() {
-  const data = {
+// ================= DATA SAFETY & BACKUP HELPERS =================
+function getDeviceId() {
+  try {
+    let id = (localStorage.getItem(DEVICE_ID_KEY) || '').trim();
+    if (!id) {
+      id = generateId('dev');
+      localStorage.setItem(DEVICE_ID_KEY, id);
+    }
+    return id;
+  } catch (_) {
+    return 'dev_ephemeral';
+  }
+}
+
+function getLedgerSummary(transactions = [], recurring = []) {
+  let latestDate = '';
+  if (Array.isArray(transactions)) {
+    transactions.forEach(tx => {
+      if (tx && typeof tx.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(tx.date)) {
+        if (!latestDate || tx.date > latestDate) latestDate = tx.date;
+      }
+    });
+  }
+  return {
+    txCount: Array.isArray(transactions) ? transactions.length : 0,
+    recCount: Array.isArray(recurring) ? recurring.length : 0,
+    latestDate
+  };
+}
+
+function formatDisplayDateTime(isoStr) {
+  if (!isoStr) return '';
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return '';
+  return state.lang === 'zh-TW'
+    ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+    : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function hasCloudConflict(existingFile, localSyncIso, localLastRev) {
+  if (!existingFile) return false;
+  if (localLastRev && existingFile.headRevisionId && existingFile.headRevisionId !== localLastRev) {
+    return true;
+  }
+  if (!localSyncIso) return true;
+  const cloudMs = existingFile.modifiedTime ? Date.parse(existingFile.modifiedTime) : NaN;
+  const localSyncMs = Date.parse(localSyncIso);
+  if (Number.isFinite(cloudMs) && Number.isFinite(localSyncMs) && cloudMs - localSyncMs > 5000) {
+    return true;
+  }
+  return false;
+}
+
+function buildBackupPayload() {
+  const summary = getLedgerSummary(state.transactions, state.recurring);
+  return {
     appName: 'PocketFlow',
     version: 1,
     exportedAt: new Date().toISOString(),
+    deviceId: getDeviceId(),
+    isDemo: Boolean(state.isDemo),
+    txCount: summary.txCount,
+    latestTxDate: summary.latestDate,
     language: state.lang,
     palette: state.palette,
     currency: state.currency,
@@ -4382,6 +4538,119 @@ function exportJSON() {
     transactions: state.transactions,
     recurring: state.recurring
   };
+}
+
+function canSaveSafetySnapshot(isDemo, transactions, recurring) {
+  if (isDemo) return false;
+  return (Array.isArray(transactions) && transactions.length > 0) ||
+    (Array.isArray(recurring) && recurring.length > 0);
+}
+
+function saveSafetySnapshot(reason = 'manual') {
+  if (!canSaveSafetySnapshot(state.isDemo, state.transactions, state.recurring)) return false;
+  try {
+    const snapshot = {
+      savedAt: new Date().toISOString(),
+      reason,
+      language: state.lang,
+      palette: state.palette,
+      currency: state.currency,
+      fxRates: state.fxRates,
+      fxUpdatedAt: state.fxUpdatedAt,
+      transactions: state.transactions,
+      recurring: state.recurring
+    };
+    localStorage.setItem(SAFETY_SNAPSHOT_KEY, JSON.stringify(snapshot));
+    updateSafetySnapshotUI();
+    return true;
+  } catch (e) {
+    console.warn('Failed to save safety snapshot:', e);
+    return false;
+  }
+}
+
+function loadSafetySnapshot() {
+  try {
+    const raw = localStorage.getItem(SAFETY_SNAPSHOT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.transactions)) return null;
+    return parsed;
+  } catch (_) {
+    return null;
+  }
+}
+
+function updateSafetySnapshotUI() {
+  const box = document.getElementById('safety-snapshot-box');
+  const infoEl = document.getElementById('safety-snapshot-info');
+  if (!box || !infoEl) return;
+  const snapshot = loadSafetySnapshot();
+  if (!snapshot) {
+    box.classList.add('hidden');
+    return;
+  }
+  const dict = I18N[state.lang] || I18N.en;
+  const timeStr = formatDisplayDateTime(snapshot.savedAt) || '-';
+  infoEl.textContent = dict.safetySnapshotDesc(timeStr, snapshot.transactions.length);
+  box.classList.remove('hidden');
+}
+
+function applyRestoredData(data, sanitizedTxs, sanitizedRecs, { closeSettings = true } = {}) {
+  state.transactions = sanitizedTxs;
+  state.recurring = sanitizedRecs;
+  if (data.currency && CURRENCIES[data.currency]) state.currency = data.currency;
+  if (data.palette && MORANDI_PALETTES[data.palette]) {
+    applyPalette(data.palette);
+  }
+  if (data.fxRates && typeof data.fxRates === 'object') {
+    saveFxRates(data.fxRates, typeof data.fxUpdatedAt === 'string' ? data.fxUpdatedAt : null);
+  }
+  if (data.language && I18N[data.language]) state.lang = data.language;
+  state.isDemo = false;
+  localStorage.setItem('pocketflow_is_demo', 'false');
+
+  cancelEditRecurring();
+  persistData();
+  initCurrency();
+  applyLanguage();
+  checkDueRecurring();
+  updateDemoBanner();
+  updateSafetySnapshotUI();
+
+  if (closeSettings) {
+    const settingsModal = document.getElementById('settings-modal');
+    if (settingsModal) {
+      settingsModal.classList.add('hidden');
+      settingsModal.classList.remove('flex');
+    }
+  }
+}
+
+async function restoreSafetySnapshot() {
+  const snapshot = loadSafetySnapshot();
+  if (!snapshot) return;
+  const dict = I18N[state.lang] || I18N.en;
+  const timeStr = formatDisplayDateTime(snapshot.savedAt) || '-';
+  const sanitizedTxs = snapshot.transactions.map(item => sanitizeImportedRecord(item, false)).filter(Boolean);
+  const sanitizedRecs = Array.isArray(snapshot.recurring)
+    ? snapshot.recurring.map(item => sanitizeImportedRecord(item, true)).filter(Boolean)
+    : [];
+
+  const confirmed = await showConfirmDialog({
+    title: dict.safetySnapshotTitle,
+    message: dict.safetySnapshotRestoreConfirm(timeStr, sanitizedTxs.length)
+  });
+  if (!confirmed) return;
+
+  saveSafetySnapshot('before_snapshot_restore');
+  applyRestoredData(snapshot, sanitizedTxs, sanitizedRecs);
+  showToast(dict.safetySnapshotRestored, { variant: 'success' });
+}
+
+// ================= DATA EXPORT & IMPORT =================
+function exportJSON() {
+  const data = buildBackupPayload();
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -4440,29 +4709,15 @@ function importJSON(e) {
         const sanitizedRecs = Array.isArray(data.recurring)
           ? data.recurring.map(item => sanitizeImportedRecord(item, true)).filter(Boolean)
           : [];
-        if (await showConfirmDialog({ title: dict.importJsonBtn, message: dict.importConfirm(sanitizedTxs.length) })) {
-          state.transactions = sanitizedTxs;
-          state.recurring = sanitizedRecs;
-          if (data.currency && CURRENCIES[data.currency]) state.currency = data.currency;
-          if (data.palette && MORANDI_PALETTES[data.palette]) {
-            applyPalette(data.palette);
-          }
-          if (data.fxRates && typeof data.fxRates === 'object') {
-            saveFxRates(data.fxRates, typeof data.fxUpdatedAt === 'string' ? data.fxUpdatedAt : null);
-          }
-          if (data.language && I18N[data.language]) state.lang = data.language;
-          state.isDemo = false;
-          localStorage.setItem('pocketflow_is_demo', 'false');
-
-          cancelEditRecurring();
-          persistData();
-          initCurrency();
-          applyLanguage();
-          checkDueRecurring();
-          updateDemoBanner();
+        const demoNote = data.isDemo === true ? (dict.importDemoWarning || '') : '';
+        if (await showConfirmDialog({
+          title: dict.importJsonBtn,
+          message: `${dict.importConfirm(sanitizedTxs.length)}${demoNote}`,
+          danger: data.isDemo === true
+        })) {
+          saveSafetySnapshot('import_json');
+          applyRestoredData(data, sanitizedTxs, sanitizedRecs);
           showToast(dict.importSuccess, { variant: 'success' });
-          document.getElementById('settings-modal').classList.add('hidden');
-          document.getElementById('settings-modal').classList.remove('flex');
         }
       } else {
         showToast(dict.importInvalid, { variant: 'error' });
@@ -4523,13 +4778,57 @@ function updateGoogleDriveStatusUI() {
   if (lastBackupText) {
     const lastBackupIso = localStorage.getItem(GDRIVE_LAST_BACKUP_KEY);
     if (lastBackupIso) {
-      const d = new Date(lastBackupIso);
-      const timeStr = state.lang === 'zh-TW'
-        ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-        : d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      lastBackupText.textContent = dict.gdriveLastBackup(timeStr);
+      lastBackupText.textContent = dict.gdriveLastBackup(formatDisplayDateTime(lastBackupIso));
     } else {
       lastBackupText.textContent = dict.gdriveNoBackup;
+    }
+  }
+}
+
+function setCloudNewerNotice(visible) {
+  const notice = document.getElementById('gdrive-cloud-newer-notice');
+  if (!notice) return;
+  if (visible) {
+    notice.classList.remove('hidden');
+  } else {
+    notice.classList.add('hidden');
+  }
+}
+
+async function findPocketFlowDriveFile(token, orderByModified = false) {
+  const q = encodeURIComponent("name = 'pocketflow-backup.json' and trashed = false");
+  const orderParam = orderByModified ? '&orderBy=modifiedTime desc' : '';
+  const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime,headRevisionId)${orderParam}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  if (searchRes.status === 401) {
+    const err = new Error('Google authorization expired. Please try again.');
+    err.status = 401;
+    throw err;
+  }
+  if (!searchRes.ok) {
+    const errText = await searchRes.text();
+    throw new Error(`Search failed (${searchRes.status}): ${errText}`);
+  }
+  const searchJson = await searchRes.json();
+  return searchJson.files && searchJson.files.length > 0 ? searchJson.files[0] : null;
+}
+
+async function checkGoogleDriveSyncStatus() {
+  if (!gdriveAccessToken || Date.now() >= gdriveTokenExpiresAt - 30000) return;
+  try {
+    const existingFile = await findPocketFlowDriveFile(gdriveAccessToken, true);
+    if (!existingFile) {
+      setCloudNewerNotice(false);
+      return;
+    }
+    const localSyncIso = localStorage.getItem(GDRIVE_LAST_BACKUP_KEY);
+    const localLastRev = localStorage.getItem(GDRIVE_LAST_REVISION_KEY);
+    setCloudNewerNotice(hasCloudConflict(existingFile, localSyncIso, localLastRev));
+  } catch (e) {
+    if (e && e.status === 401) {
+      clearInMemoryGDriveToken();
+      updateGoogleDriveStatusUI();
     }
   }
 }
@@ -4575,6 +4874,10 @@ async function disconnectGoogleDrive() {
   clearInMemoryGDriveToken();
   localStorage.removeItem(GDRIVE_USER_EMAIL_KEY);
   localStorage.removeItem(GDRIVE_CONNECTED_KEY);
+  localStorage.removeItem(GDRIVE_LAST_REVISION_KEY);
+  setCloudNewerNotice(false);
+  const revPanel = document.getElementById('gdrive-revisions-panel');
+  if (revPanel) revPanel.classList.add('hidden');
   updateGoogleDriveStatusUI();
 }
 
@@ -4631,8 +4934,82 @@ function initGoogleDriveClient(callback, forceRefresh = false) {
   }
 }
 
+function buildDriveConflictMessage(existingFile, cloudData) {
+  const dict = I18N[state.lang] || I18N.en;
+  const cloudTimeIso = (cloudData && cloudData.exportedAt) || (existingFile && existingFile.modifiedTime) || '';
+  const cloudDate = formatDisplayDateTime(cloudTimeIso) || '-';
+  const localSyncIso = localStorage.getItem(GDRIVE_LAST_BACKUP_KEY);
+  const localSync = localSyncIso ? formatDisplayDateTime(localSyncIso) : '';
+  const localSummary = getLedgerSummary(state.transactions, state.recurring);
+
+  if (cloudData && Array.isArray(cloudData.transactions)) {
+    const cloudSummary = getLedgerSummary(cloudData.transactions, cloudData.recurring);
+    const sameDevice = cloudData.deviceId && cloudData.deviceId === getDeviceId();
+    const cloudSource = sameDevice ? dict.gdriveConflictSameDevice : dict.gdriveConflictOtherDevice;
+    return dict.gdriveConflictDetail({
+      cloudDate,
+      cloudCount: cloudSummary.txCount,
+      cloudLatest: cloudSummary.latestDate,
+      cloudSource,
+      localCount: localSummary.txCount,
+      localLatest: localSummary.latestDate,
+      localSync
+    });
+  }
+  return dict.gdriveOverwriteConfirm(cloudDate);
+}
+
+async function confirmAndApplyDriveBackup(data, { title, fallbackModifiedTime = '', headRevisionId = '', recordRevisionId = true } = {}) {
+  const dict = I18N[state.lang] || I18N.en;
+  if (!data || !Array.isArray(data.transactions)) {
+    showToast(dict.importInvalid, { variant: 'error' });
+    return false;
+  }
+
+  const dateStr = formatDisplayDateTime(data.exportedAt || fallbackModifiedTime) || '-';
+  const sanitizedTxs = data.transactions
+    .map(item => sanitizeImportedRecord(item, false))
+    .filter(Boolean);
+  const sanitizedRecs = Array.isArray(data.recurring)
+    ? data.recurring.map(item => sanitizeImportedRecord(item, true)).filter(Boolean)
+    : [];
+
+  const confirmed = await showConfirmDialog({
+    title: title || dict.gdriveTitle,
+    message: dict.gdriveRestoreConfirm(dateStr, sanitizedTxs.length)
+  });
+  if (!confirmed) return false;
+
+  saveSafetySnapshot('restore_gdrive');
+  localStorage.setItem(GDRIVE_LAST_BACKUP_KEY, fallbackModifiedTime || new Date().toISOString());
+  if (recordRevisionId && headRevisionId) {
+    localStorage.setItem(GDRIVE_LAST_REVISION_KEY, headRevisionId);
+  } else {
+    localStorage.removeItem(GDRIVE_LAST_REVISION_KEY);
+  }
+  setCloudNewerNotice(false);
+  applyRestoredData(data, sanitizedTxs, sanitizedRecs);
+  updateGoogleDriveStatusUI();
+  showToast(dict.gdriveRestoreSuccess, { variant: 'success' });
+  return true;
+}
+
 async function backupToGoogleDrive(retried = false) {
   const dict = I18N[state.lang] || I18N.en;
+  if (state.isDemo) {
+    showToast(dict.gdriveDemoBackupBlocked, { variant: 'error', duration: 5500 });
+    return;
+  }
+  if (state.transactions.length === 0 && state.recurring.length === 0) {
+    const confirmEmpty = await showConfirmDialog({
+      title: dict.gdriveTitle,
+      message: dict.gdriveEmptyBackupConfirm,
+      confirmLabel: dict.gdriveBackupBtn,
+      danger: true
+    });
+    if (!confirmEmpty) return;
+  }
+
   const backupBtn = document.getElementById('gdrive-backup-btn');
   const backupLabel = document.getElementById('gdrive-backup-label');
   const originalLabel = backupLabel ? backupLabel.textContent : '';
@@ -4642,63 +5019,50 @@ async function backupToGoogleDrive(retried = false) {
       if (backupBtn) backupBtn.disabled = true;
       if (backupLabel) backupLabel.textContent = dict.gdriveBackingUp;
 
-      const backupData = {
-        appName: 'PocketFlow',
-        version: 1,
-        exportedAt: new Date().toISOString(),
-        language: state.lang,
-        palette: state.palette,
-        currency: state.currency,
-        fxRates: state.fxRates,
-        fxUpdatedAt: state.fxUpdatedAt,
-        transactions: state.transactions,
-        recurring: state.recurring
-      };
+      const backupData = buildBackupPayload();
 
-      // Search for existing backup file
-      const q = encodeURIComponent("name = 'pocketflow-backup.json' and trashed = false");
-      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      if (searchRes.status === 401) {
-        clearInMemoryGDriveToken();
-        updateGoogleDriveStatusUI();
-        if (!retried) {
-          backupToGoogleDrive(true);
-          return;
+      let existingFile = null;
+      try {
+        existingFile = await findPocketFlowDriveFile(token, true);
+      } catch (err) {
+        if (err && err.status === 401) {
+          clearInMemoryGDriveToken();
+          updateGoogleDriveStatusUI();
+          if (!retried) {
+            backupToGoogleDrive(true);
+            return;
+          }
         }
-        throw new Error('Google authorization expired. Please try again.');
+        throw err;
       }
 
-      if (!searchRes.ok) {
-        const errText = await searchRes.text();
-        throw new Error(`Search failed (${searchRes.status}): ${errText}`);
-      }
-
-      const searchJson = await searchRes.json();
-      const existingFile = searchJson.files && searchJson.files.length > 0 ? searchJson.files[0] : null;
-
-      if (existingFile && existingFile.modifiedTime) {
-        const lastSyncIso = localStorage.getItem(GDRIVE_LAST_BACKUP_KEY);
-        const cloudMs = Date.parse(existingFile.modifiedTime);
-        const localSyncMs = lastSyncIso ? Date.parse(lastSyncIso) : 0;
-        if (Number.isFinite(cloudMs) && cloudMs - localSyncMs > 5000) {
-          const cloudTimeStr = state.lang === 'zh-TW'
-            ? new Date(cloudMs).toLocaleString('zh-TW')
-            : new Date(cloudMs).toLocaleString('en-US');
-          const confirmed = await showConfirmDialog({
-            title: dict.gdriveTitle,
-            message: dict.gdriveOverwriteConfirm(cloudTimeStr),
-            danger: true
+      const localSyncIso = localStorage.getItem(GDRIVE_LAST_BACKUP_KEY);
+      const localLastRev = localStorage.getItem(GDRIVE_LAST_REVISION_KEY);
+      if (hasCloudConflict(existingFile, localSyncIso, localLastRev)) {
+        setCloudNewerNotice(true);
+        let cloudData = null;
+        try {
+          const previewRes = await fetch(`https://www.googleapis.com/drive/v3/files/${existingFile.id}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
           });
-          if (!confirmed) return;
-        }
+          if (previewRes.ok) {
+            cloudData = await previewRes.json();
+          }
+        } catch (_) {}
+
+        const confirmed = await showConfirmDialog({
+          title: dict.gdriveConflictTitle,
+          message: buildDriveConflictMessage(existingFile, cloudData),
+          confirmLabel: dict.gdriveOverwriteConfirmBtn,
+          cancelLabel: dict.gdriveOverwriteCancelBtn,
+          danger: true
+        });
+        if (!confirmed) return;
       }
 
+      let uploadRes;
       if (existingFile) {
-        // Update existing file content
-        const updateRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existingFile.id}?uploadType=media`, {
+        uploadRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${existingFile.id}?uploadType=media&fields=id,modifiedTime,headRevisionId`, {
           method: 'PATCH',
           headers: {
             Authorization: `Bearer ${token}`,
@@ -4706,13 +5070,7 @@ async function backupToGoogleDrive(retried = false) {
           },
           body: JSON.stringify(backupData, null, 2)
         });
-
-        if (!updateRes.ok) {
-          const errText = await updateRes.text();
-          throw new Error(`Update failed (${updateRes.status}): ${errText}`);
-        }
       } else {
-        // Create new backup file
         const metadata = {
           name: 'pocketflow-backup.json',
           mimeType: 'application/json'
@@ -4730,7 +5088,7 @@ async function backupToGoogleDrive(retried = false) {
           JSON.stringify(backupData, null, 2) +
           closeDelim;
 
-        const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
+        uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,modifiedTime,headRevisionId', {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${token}`,
@@ -4738,15 +5096,19 @@ async function backupToGoogleDrive(retried = false) {
           },
           body: multipartBody
         });
-
-        if (!createRes.ok) {
-          const errText = await createRes.text();
-          throw new Error(`Create failed (${createRes.status}): ${errText}`);
-        }
       }
 
-      // Record successful backup time
-      localStorage.setItem(GDRIVE_LAST_BACKUP_KEY, new Date().toISOString());
+      if (!uploadRes.ok) {
+        const errText = await uploadRes.text();
+        throw new Error(`${existingFile ? 'Update' : 'Create'} failed (${uploadRes.status}): ${errText}`);
+      }
+
+      const uploadedMeta = await uploadRes.json().catch(() => null);
+      localStorage.setItem(GDRIVE_LAST_BACKUP_KEY, (uploadedMeta && uploadedMeta.modifiedTime) || new Date().toISOString());
+      if (uploadedMeta && uploadedMeta.headRevisionId) {
+        localStorage.setItem(GDRIVE_LAST_REVISION_KEY, uploadedMeta.headRevisionId);
+      }
+      setCloudNewerNotice(false);
       updateGoogleDriveStatusUI();
       showToast(dict.gdriveBackupSuccess, { variant: 'success' });
     } catch (err) {
@@ -4770,35 +5132,26 @@ async function restoreFromGoogleDrive(retried = false) {
       if (restoreBtn) restoreBtn.disabled = true;
       if (restoreLabel) restoreLabel.textContent = dict.gdriveRestoring;
 
-      const q = encodeURIComponent("name = 'pocketflow-backup.json' and trashed = false");
-      const searchRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&orderBy=modifiedTime desc`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      if (searchRes.status === 401) {
-        clearInMemoryGDriveToken();
-        updateGoogleDriveStatusUI();
-        if (!retried) {
-          restoreFromGoogleDrive(true);
-          return;
+      let targetFile = null;
+      try {
+        targetFile = await findPocketFlowDriveFile(token, true);
+      } catch (err) {
+        if (err && err.status === 401) {
+          clearInMemoryGDriveToken();
+          updateGoogleDriveStatusUI();
+          if (!retried) {
+            restoreFromGoogleDrive(true);
+            return;
+          }
         }
-        throw new Error('Google authorization expired. Please try again.');
+        throw err;
       }
 
-      if (!searchRes.ok) {
-        const errText = await searchRes.text();
-        throw new Error(`Search failed (${searchRes.status}): ${errText}`);
-      }
-
-      const searchJson = await searchRes.json();
-      if (!searchJson.files || searchJson.files.length === 0) {
+      if (!targetFile) {
         showToast(dict.gdriveRestoreNotFound, { variant: 'error' });
         return;
       }
 
-      const targetFile = searchJson.files[0];
-
-      // Download backup JSON content
       const contentRes = await fetch(`https://www.googleapis.com/drive/v3/files/${targetFile.id}?alt=media`, {
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -4809,61 +5162,155 @@ async function restoreFromGoogleDrive(retried = false) {
       }
 
       const data = await contentRes.json();
-
-      if (!Array.isArray(data.transactions)) {
-        showToast(dict.importInvalid, { variant: 'error' });
-        return;
-      }
-
-      const dateStr = data.exportedAt
-        ? (state.lang === 'zh-TW'
-            ? new Date(data.exportedAt).toLocaleString('zh-TW')
-            : new Date(data.exportedAt).toLocaleString('en-US'))
-        : (targetFile.modifiedTime ? new Date(targetFile.modifiedTime).toLocaleString() : '');
-
-      const sanitizedTxs = data.transactions
-        .map(item => sanitizeImportedRecord(item, false))
-        .filter(Boolean);
-      const sanitizedRecs = Array.isArray(data.recurring)
-        ? data.recurring.map(item => sanitizeImportedRecord(item, true)).filter(Boolean)
-        : [];
-
-      if (await showConfirmDialog({ title: dict.gdriveTitle, message: dict.gdriveRestoreConfirm(dateStr, sanitizedTxs.length) })) {
-        state.transactions = sanitizedTxs;
-        state.recurring = sanitizedRecs;
-        if (data.currency && CURRENCIES[data.currency]) state.currency = data.currency;
-        if (data.palette && MORANDI_PALETTES[data.palette]) {
-          applyPalette(data.palette);
-        }
-        if (data.fxRates && typeof data.fxRates === 'object') {
-          saveFxRates(data.fxRates, typeof data.fxUpdatedAt === 'string' ? data.fxUpdatedAt : null);
-        }
-        if (data.language && I18N[data.language]) state.lang = data.language;
-        state.isDemo = false;
-        localStorage.setItem('pocketflow_is_demo', 'false');
-        localStorage.setItem(GDRIVE_LAST_BACKUP_KEY, targetFile.modifiedTime || new Date().toISOString());
-
-        cancelEditRecurring();
-        persistData();
-        initCurrency();
-        applyLanguage();
-        checkDueRecurring();
-        updateDemoBanner();
-        updateGoogleDriveStatusUI();
-
-        showToast(dict.gdriveRestoreSuccess, { variant: 'success' });
-        const settingsModal = document.getElementById('settings-modal');
-        if (settingsModal) {
-          settingsModal.classList.add('hidden');
-          settingsModal.classList.remove('flex');
-        }
-      }
+      await confirmAndApplyDriveBackup(data, {
+        title: dict.gdriveTitle,
+        fallbackModifiedTime: targetFile.modifiedTime,
+        headRevisionId: targetFile.headRevisionId,
+        recordRevisionId: true
+      });
     } catch (err) {
       console.error('Google Drive restore error:', err);
       showToast(dict.gdriveRestoreError(err.message || 'Unknown error'), { variant: 'error' });
     } finally {
       if (restoreBtn) restoreBtn.disabled = false;
       if (restoreLabel) restoreLabel.textContent = originalLabel;
+    }
+  }, retried);
+}
+
+async function restoreDriveRevision(fileId, revisionId, modifiedTime, isHeadRevision, retried = false) {
+  const dict = I18N[state.lang] || I18N.en;
+  initGoogleDriveClient(async (token) => {
+    try {
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}/revisions/${revisionId}?alt=media`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        clearInMemoryGDriveToken();
+        updateGoogleDriveStatusUI();
+        if (!retried) {
+          restoreDriveRevision(fileId, revisionId, modifiedTime, isHeadRevision, true);
+          return;
+        }
+        throw new Error('Google authorization expired. Please try again.');
+      }
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Download failed (${res.status}): ${errText}`);
+      }
+      const data = await res.json();
+      await confirmAndApplyDriveBackup(data, {
+        title: dict.gdriveHistoryTitle,
+        fallbackModifiedTime: modifiedTime,
+        headRevisionId: revisionId,
+        recordRevisionId: Boolean(isHeadRevision)
+      });
+    } catch (err) {
+      console.error('Google Drive revision restore error:', err);
+      showToast(dict.gdriveRestoreError(err.message || 'Unknown error'), { variant: 'error' });
+    }
+  }, retried);
+}
+
+async function loadGoogleDriveRevisions(retried = false) {
+  const dict = I18N[state.lang] || I18N.en;
+  const listEl = document.getElementById('gdrive-revisions-list');
+  if (!listEl) return;
+
+  listEl.innerHTML = `<p class="text-[11px] text-slate-400 py-2 text-center">${escapeHtml(dict.gdriveHistoryLoading)}</p>`;
+
+  initGoogleDriveClient(async (token) => {
+    try {
+      let targetFile = null;
+      try {
+        targetFile = await findPocketFlowDriveFile(token, true);
+      } catch (err) {
+        if (err && err.status === 401) {
+          clearInMemoryGDriveToken();
+          updateGoogleDriveStatusUI();
+          if (!retried) {
+            loadGoogleDriveRevisions(true);
+            return;
+          }
+        }
+        throw err;
+      }
+
+      if (!targetFile) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400 py-2 text-center">${escapeHtml(dict.gdriveRestoreNotFound)}</p>`;
+        return;
+      }
+
+      const revRes = await fetch(`https://www.googleapis.com/drive/v3/files/${targetFile.id}/revisions?pageSize=20&fields=revisions(id,modifiedTime,size)`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (revRes.status === 401) {
+        clearInMemoryGDriveToken();
+        updateGoogleDriveStatusUI();
+        if (!retried) {
+          loadGoogleDriveRevisions(true);
+          return;
+        }
+        throw new Error('Google authorization expired. Please try again.');
+      }
+      if (!revRes.ok) {
+        const errText = await revRes.text();
+        throw new Error(`Revisions failed (${revRes.status}): ${errText}`);
+      }
+
+      const revJson = await revRes.json();
+      const revisions = Array.isArray(revJson.revisions) ? revJson.revisions.slice().reverse().slice(0, 15) : [];
+      if (revisions.length === 0) {
+        listEl.innerHTML = `<p class="text-[11px] text-slate-400 py-2 text-center">${escapeHtml(dict.gdriveHistoryEmpty)}</p>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      revisions.forEach((rev, idx) => {
+        const isCurrent = rev.id === targetFile.headRevisionId || idx === 0;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/80';
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1';
+
+        const timeLine = document.createElement('div');
+        timeLine.className = 'text-[11px] font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5';
+        const timeText = document.createElement('span');
+        timeText.textContent = formatDisplayDateTime(rev.modifiedTime) || rev.id;
+        timeLine.appendChild(timeText);
+
+        if (isCurrent) {
+          const badge = document.createElement('span');
+          badge.className = 'text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:text-indigo-400 font-bold';
+          badge.textContent = dict.gdriveHistoryCurrent;
+          timeLine.appendChild(badge);
+        }
+        info.appendChild(timeLine);
+
+        if (rev.size) {
+          const sizeLine = document.createElement('div');
+          sizeLine.className = 'text-[10px] text-slate-400 font-mono';
+          const kb = (Number(rev.size) / 1024).toFixed(1);
+          sizeLine.textContent = `${kb} KB`;
+          info.appendChild(sizeLine);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'shrink-0 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 hover:bg-slate-100 dark:hover:bg-slate-600 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold border border-slate-200 dark:border-slate-600 transition';
+        btn.textContent = dict.gdriveHistoryRestoreBtn;
+        btn.addEventListener('click', () => {
+          restoreDriveRevision(targetFile.id, rev.id, rev.modifiedTime, isCurrent);
+        });
+
+        row.appendChild(info);
+        row.appendChild(btn);
+        listEl.appendChild(row);
+      });
+    } catch (err) {
+      console.error('Google Drive revisions error:', err);
+      listEl.innerHTML = `<p class="text-[11px] text-rose-500 py-2 text-center">${escapeHtml(dict.gdriveHistoryLoadError(err.message || 'Unknown error'))}</p>`;
     }
   }, retried);
 }
