@@ -355,6 +355,90 @@ def check_business_logic():
       throw new Error('canSaveSafetySnapshot should be true for non-empty real data');
     }
 
+    // Check updated built-in categories (Apparel & Care, Shopping & Goods) & smart icon resolution
+    const defaultExpCats = getCategoriesForType('expense');
+    const apparelCat = defaultExpCats.find(c => c.id === 'apparel');
+    if (!apparelCat || apparelCat.name['zh-TW'] !== '服飾美容') {
+      throw new Error('Built-in apparel category should be 服飾美容');
+    }
+    if (!defaultExpCats.some(c => c.id === 'goods')) {
+      throw new Error('Built-in expense categories missing goods');
+    }
+    if (defaultExpCats.some(c => c.id === 'personal_care' || c.id === 'gifts')) {
+      throw new Error('Overly narrow personal_care/gifts should not be built-in categories');
+    }
+    if (resolveItemIcon('apparel', '剪頭髮', '👗') !== '✂️') {
+      throw new Error('resolveItemIcon haircut failed');
+    }
+    if (resolveItemIcon('apparel', '洗頭護髮', '👗') !== '💆') {
+      throw new Error('resolveItemIcon hair wash failed');
+    }
+    if (resolveItemIcon('apparel', '美甲光療', '👗') !== '💅') {
+      throw new Error('resolveItemIcon manicure failed');
+    }
+    if (resolveItemIcon('goods', '日本買紀念品', '🛍️') !== '🎁') {
+      throw new Error('resolveItemIcon souvenir failed');
+    }
+    if (resolveItemIcon('goods', '手工皂', '🛍️') !== '🧼') {
+      throw new Error('resolveItemIcon handmade soap failed');
+    }
+    if (resolveItemIcon('goods', '薰衣草精油', '🛍️') !== '🕯️') {
+      throw new Error('resolveItemIcon essential oil failed');
+    }
+    if (resolveItemIcon('goods', '收納包', '🛍️') !== '👜') {
+      throw new Error('resolveItemIcon pouch failed');
+    }
+    if (resolveItemIcon('goods', '吊飾', '🛍️') !== '🎀') {
+      throw new Error('resolveItemIcon charm failed');
+    }
+    if (resolveItemIcon('goods', '毛帽', '🛍️') !== '🧢') {
+      throw new Error('resolveItemIcon beanie failed');
+    }
+    if (resolveItemIcon('goods', '婚禮紅包', '🛍️') !== '🧧') {
+      throw new Error('resolveItemIcon red envelope failed');
+    }
+    if (resolveItemIcon('goods', '母親節花束', '🛍️') !== '💐') {
+      throw new Error('resolveItemIcon bouquet failed');
+    }
+
+    // Check custom category sanitization, lookup, and backup payload inclusion
+    if (hexToRgba('#4EB896', 0.15) !== 'rgba(78, 184, 150, 0.15)') {
+      throw new Error('hexToRgba failed');
+    }
+    const sanitizedCats = sanitizeCustomCategories({
+      expense: [
+        { id: 'custom_pets', name: '寵物開銷', icon: '🐱', color: '#E87082' },
+        { id: 'food', name: 'Collision Test', icon: '🍔', color: '#4EB896' },
+        { id: 'custom_pets', name: 'Duplicate ID', icon: '🐶', color: '#4B9AE8' },
+        { id: 'bad_empty', name: '   ', icon: '✨', color: '#000000' }
+      ],
+      income: [
+        { id: 'custom_resale', name: 'Secondhand Sale', icon: '📦', color: 'not-a-hex' }
+      ]
+    });
+    if (sanitizedCats.expense.length !== 2) {
+      throw new Error('sanitizeCustomCategories expense length failed: ' + JSON.stringify(sanitizedCats.expense));
+    }
+    if (sanitizedCats.expense[1].id === 'food') {
+      throw new Error('sanitizeCustomCategories should prevent built-in ID collision');
+    }
+    if (sanitizedCats.income.length !== 1 || sanitizedCats.income[0].color !== '#6E8CA0') {
+      throw new Error('sanitizeCustomCategories income fallback color failed: ' + JSON.stringify(sanitizedCats.income));
+    }
+    setCustomCategories(sanitizedCats);
+    const allExpCats = getCategoriesForType('expense');
+    if (!allExpCats.some(c => c.id === 'custom_pets')) {
+      throw new Error('getCategoriesForType should include custom categories');
+    }
+    const customMeta = getCategoryMeta('expense', 'custom_pets', '拿鐵貓糧');
+    if (customMeta.name !== '寵物開銷' || customMeta.icon !== '🐱') {
+      throw new Error('getCategoryMeta should preserve custom category name and chosen icon: ' + JSON.stringify(customMeta));
+    }
+    const backupPayload = buildBackupPayload();
+    if (!backupPayload.customCategories || backupPayload.customCategories.expense.length !== 2) {
+      throw new Error('buildBackupPayload should include customCategories');
+    }
+
     'OK'
     """
     proc = subprocess.run(['osascript', '-l', 'JavaScript', '-e', test_logic], capture_output=True, text=True)

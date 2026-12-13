@@ -3,6 +3,7 @@
 
 const STORAGE_KEY = 'pocketflow_transactions_v1';
 const RECURRING_KEY = 'pocketflow_recurring_v1';
+const CUSTOM_CATEGORIES_KEY = 'pocketflow_custom_categories_v1';
 const THEME_KEY = 'pocketflow_theme_v1';
 const PALETTE_KEY = 'pocketflow_palette_v1';
 const CURRENCY_KEY = 'pocketflow_currency_v1';
@@ -146,6 +147,38 @@ const I18N = {
     modalRecHelpText: '💡 Automatically creates a recurring rule. Future due dates will alert you automatically.',
     recQuickAddTip: '💡 You can now set recurring transactions directly inside Quick Add!',
     recQuickAddBtn: '+ Quick Add',
+    recToggleAddBtn: '+ Add Rule',
+    recToggleHideBtn: 'Hide Form',
+    recListCount: (n) => (n === 1 ? '1 Recurring Rule' : `${n} Recurring Rules`),
+
+    // Custom Categories
+    manageCustomCatBtn: '+ Custom / Manage',
+    customCatAddTile: 'Custom',
+    settingsCustomCatTitle: 'Custom Categories',
+    settingsOpenCatLabel: 'Manage',
+    settingsCustomCatDesc: 'Create your own expense or income categories with custom names, emojis, and colors.',
+    customCatModalTitle: 'Custom Categories',
+    customCatModalDesc: 'Add, edit, or remove your own custom categories',
+    customCatFormNew: '+ New Custom Category',
+    customCatFormEdit: '✏️ Edit Custom Category',
+    customCatNameLabel: 'Category Name',
+    customCatNamePlaceholder: 'e.g., Haircut, Pets, Souvenirs',
+    customCatIconLabel: 'Icon (Emoji)',
+    customCatColorLabel: 'Color',
+    customCatSubmitAdd: 'Add Category',
+    customCatSubmitUpdate: 'Update Category',
+    customCatListHeading: 'Your Custom Categories',
+    customCatCount: (n) => `${n} custom`,
+    customCatEmpty: 'No custom categories yet. Create one above!',
+    customCatUsedCount: (n) => (n === 1 ? '1 record' : `${n} records`),
+    customCatUnused: 'Unused',
+    customCatNameRequired: '⚠️ Please enter a category name',
+    customCatDuplicateName: '⚠️ A category with this name already exists',
+    customCatAddedToast: (name) => `Added category "${name}"`,
+    customCatUpdatedToast: (name) => `Updated category "${name}"`,
+    customCatDeletedToast: (name) => `Deleted category "${name}"`,
+    customCatDeleteTitle: 'Delete Custom Category',
+    customCatDeleteConfirm: (name, count, fallbackName) => `Category "${name}" is used by ${count} record${count > 1 ? 's' : ''}.\nDeleting it will move those records to "${fallbackName}". Continue?`,
 
     // Recurring Modal
     recurringModalTitle: 'Recurring Transactions',
@@ -404,7 +437,39 @@ const I18N = {
     modalRecDayLabel: '每月固定日 (1-31)',
     modalRecHelpText: '💡 將同步建立固定週期規則，未來的扣款日系統會自動提醒與對帳。',
     recQuickAddTip: '💡 現在可以直接在「快速記帳」中開啟週期設定！',
-    recQuickAddBtn: '+ 快速記帳新增',
+    recQuickAddBtn: '+ 快速記帳',
+    recToggleAddBtn: '+ 新增規則',
+    recToggleHideBtn: '收合表單',
+    recListCount: (n) => `已設定 ${n} 筆固定收支`,
+
+    // Custom Categories
+    manageCustomCatBtn: '+ 自訂 / 管理',
+    customCatAddTile: '自訂類別',
+    settingsCustomCatTitle: '自訂類別管理',
+    settingsOpenCatLabel: '管理類別',
+    settingsCustomCatDesc: '自由建立專屬的支出或收入類別，自訂名稱、Emoji 圖示與代表色，圖表與雲端備份同步支援。',
+    customCatModalTitle: '自訂類別管理',
+    customCatModalDesc: '新增、編輯或管理你的專屬支出與收入類別',
+    customCatFormNew: '+ 新增自訂類別',
+    customCatFormEdit: '✏️ 編輯自訂類別',
+    customCatNameLabel: '類別名稱',
+    customCatNamePlaceholder: '例如：剪頭髮、寵物、伴手禮',
+    customCatIconLabel: '圖示 (Emoji)',
+    customCatColorLabel: '代表色',
+    customCatSubmitAdd: '新增類別',
+    customCatSubmitUpdate: '更新類別',
+    customCatListHeading: '已建立的自訂類別',
+    customCatCount: (n) => `共 ${n} 個自訂類別`,
+    customCatEmpty: '尚未建立自訂類別，上方表單可立即新增！',
+    customCatUsedCount: (n) => `${n} 筆紀錄`,
+    customCatUnused: '尚未使用',
+    customCatNameRequired: '⚠️ 請輸入類別名稱',
+    customCatDuplicateName: '⚠️ 已經有相同名稱的類別了',
+    customCatAddedToast: (name) => `已新增自訂類別「${name}」`,
+    customCatUpdatedToast: (name) => `已更新自訂類別「${name}」`,
+    customCatDeletedToast: (name) => `已刪除類別「${name}」`,
+    customCatDeleteTitle: '刪除自訂類別',
+    customCatDeleteConfirm: (name, count, fallbackName) => `「${name}」目前有 ${count} 筆交易或週期規則使用。\n刪除後這些紀錄將自動歸類至「${fallbackName}」，確定要刪除嗎？`,
 
     // Recurring Modal
     recurringModalTitle: '固定週期收支 (Recurring)',
@@ -610,6 +675,7 @@ const MORANDI_PALETTES = {
       health: { color: '#F26D7D', bg: 'rgba(242, 109, 125, 0.15)' },
       taxes: { color: '#7C7B8A', bg: 'rgba(124, 123, 138, 0.15)' },
       shopping: { color: '#A877B5', bg: 'rgba(168, 119, 181, 0.15)' },
+      goods: { color: '#F0945D', bg: 'rgba(240, 148, 93, 0.15)' },
       other_exp: { color: '#6B7280', bg: 'rgba(107, 114, 128, 0.15)' },
       salary: { color: '#3BBF8F', bg: 'rgba(59, 191, 143, 0.15)' },
       interest: { color: '#4B9AE8', bg: 'rgba(75, 154, 232, 0.15)' },
@@ -650,6 +716,7 @@ const MORANDI_PALETTES = {
       health: { color: '#F26D7D', bg: 'rgba(242, 109, 125, 0.15)' },
       taxes: { color: '#7C7B8A', bg: 'rgba(124, 123, 138, 0.15)' },
       shopping: { color: '#6366F1', bg: 'rgba(99, 102, 241, 0.15)' },
+      goods: { color: '#F0945D', bg: 'rgba(240, 148, 93, 0.15)' },
       other_exp: { color: '#6B7280', bg: 'rgba(107, 114, 128, 0.15)' },
       salary: { color: '#3BBF8F', bg: 'rgba(59, 191, 143, 0.15)' },
       interest: { color: '#4B9AE8', bg: 'rgba(75, 154, 232, 0.15)' },
@@ -690,6 +757,7 @@ const MORANDI_PALETTES = {
       health: { color: '#F43F5E', bg: 'rgba(244, 63, 94, 0.15)' },
       taxes: { color: '#7C7B8A', bg: 'rgba(124, 123, 138, 0.15)' },
       shopping: { color: '#EC4899', bg: 'rgba(236, 72, 153, 0.15)' },
+      goods: { color: '#F0945D', bg: 'rgba(240, 148, 93, 0.15)' },
       other_exp: { color: '#6B7280', bg: 'rgba(107, 114, 128, 0.15)' },
       salary: { color: '#3BBF8F', bg: 'rgba(59, 191, 143, 0.15)' },
       interest: { color: '#4B9AE8', bg: 'rgba(75, 154, 232, 0.15)' },
@@ -730,6 +798,7 @@ const MORANDI_PALETTES = {
       health: { color: '#F26D7D', bg: 'rgba(242, 109, 125, 0.15)' },
       taxes: { color: '#7C7B8A', bg: 'rgba(124, 123, 138, 0.15)' },
       shopping: { color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.15)' },
+      goods: { color: '#F0945D', bg: 'rgba(240, 148, 93, 0.15)' },
       other_exp: { color: '#6B7280', bg: 'rgba(107, 114, 128, 0.15)' },
       salary: { color: '#3BBF8F', bg: 'rgba(59, 191, 143, 0.15)' },
       interest: { color: '#4B9AE8', bg: 'rgba(75, 154, 232, 0.15)' },
@@ -770,6 +839,7 @@ const MORANDI_PALETTES = {
       health: { color: '#F26D7D', bg: 'rgba(242, 109, 125, 0.15)' },
       taxes: { color: '#7C7B8A', bg: 'rgba(124, 123, 138, 0.15)' },
       shopping: { color: '#9333EA', bg: 'rgba(147, 51, 234, 0.15)' },
+      goods: { color: '#F0945D', bg: 'rgba(240, 148, 93, 0.15)' },
       other_exp: { color: '#6B7280', bg: 'rgba(107, 114, 128, 0.15)' },
       salary: { color: '#3BBF8F', bg: 'rgba(59, 191, 143, 0.15)' },
       interest: { color: '#4B9AE8', bg: 'rgba(75, 154, 232, 0.15)' },
@@ -810,6 +880,7 @@ const MORANDI_PALETTES = {
       health: { color: '#F26D7D', bg: 'rgba(242, 109, 125, 0.15)' },
       taxes: { color: '#7C7B8A', bg: 'rgba(124, 123, 138, 0.15)' },
       shopping: { color: '#A877B5', bg: 'rgba(168, 119, 181, 0.15)' },
+      goods: { color: '#F0945D', bg: 'rgba(240, 148, 93, 0.15)' },
       other_exp: { color: '#6B7280', bg: 'rgba(107, 114, 128, 0.15)' },
       salary: { color: '#4EB896', bg: 'rgba(78, 184, 150, 0.15)' },
       interest: { color: '#4B9AE8', bg: 'rgba(75, 154, 232, 0.15)' },
@@ -836,13 +907,14 @@ const CATEGORIES = {
     { id: 'transport', name: { en: 'Transportation & Auto', 'zh-TW': '交通行車' }, icon: '🚗', color: '#5A9FE6', bg: 'rgba(90, 159, 230, 0.15)' },
     { id: 'housing', name: { en: 'Housing & Utilities', 'zh-TW': '居住水電' }, icon: '🏠', color: '#4DB6AC', bg: 'rgba(77, 182, 172, 0.15)' },
     { id: 'household', name: { en: 'Household Essentials', 'zh-TW': '生活日用' }, icon: '🧻', color: '#6E8CA0', bg: 'rgba(110, 140, 160, 0.15)' },
-    { id: 'apparel', name: { en: 'Apparel & Beauty', 'zh-TW': '服飾美妝' }, icon: '👗', color: '#E87082', bg: 'rgba(232, 112, 130, 0.15)' },
+    { id: 'apparel', name: { en: 'Apparel & Care', 'zh-TW': '服飾美容' }, icon: '👗', color: '#E87082', bg: 'rgba(232, 112, 130, 0.15)' },
     { id: 'entertainment', name: { en: 'Entertainment', 'zh-TW': '休閒娛樂' }, icon: '🎮', color: '#8B7EB8', bg: 'rgba(139, 126, 184, 0.15)' },
     { id: 'travel', name: { en: 'Travel & Vacation', 'zh-TW': '旅遊度假' }, icon: '✈️', color: '#4B9AE8', bg: 'rgba(75, 154, 232, 0.15)' },
     { id: 'education', name: { en: 'Education & Growth', 'zh-TW': '學習進修' }, icon: '📚', color: '#F7C343', bg: 'rgba(247, 195, 67, 0.15)' },
     { id: 'health', name: { en: 'Health & Medical', 'zh-TW': '醫療保健' }, icon: '💊', color: '#F26D7D', bg: 'rgba(242, 109, 125, 0.15)' },
     { id: 'taxes', name: { en: 'Taxes & Fees', 'zh-TW': '稅費規費' }, icon: '🧾', color: '#7C7B8A', bg: 'rgba(124, 123, 138, 0.15)' },
     { id: 'shopping', name: { en: 'Tech & Gadgets', 'zh-TW': '3C 數位' }, icon: '📱', color: '#A877B5', bg: 'rgba(168, 119, 181, 0.15)' },
+    { id: 'goods', name: { en: 'Shopping & Goods', 'zh-TW': '購物選物' }, icon: '🛍️', color: '#F0945D', bg: 'rgba(240, 148, 93, 0.15)' },
     { id: 'other_exp', name: { en: 'Other Expense', 'zh-TW': '其他支出' }, icon: '✨', color: '#6B7280', bg: 'rgba(107, 114, 128, 0.15)' }
   ],
   income: [
@@ -864,6 +936,9 @@ const AUTOCOMPLETE_PRESETS = {
     { title: 'Paper Towels & Detergent', category: 'household', type: 'expense', amount: 24.5, currency: 'USD' },
     { title: 'Flight Tickets to Tokyo', category: 'travel', type: 'expense', amount: 480, currency: 'USD' },
     { title: 'Uniqlo Winter Jacket', category: 'apparel', type: 'expense', amount: 79.9, currency: 'USD' },
+    { title: 'Haircut & Hair Wash', category: 'apparel', type: 'expense', amount: 45, currency: 'USD' },
+    { title: 'Souvenirs & Lifestyle Goods', category: 'goods', type: 'expense', amount: 30, currency: 'USD' },
+    { title: 'Handmade Soap & Essential Oil', category: 'goods', type: 'expense', amount: 25, currency: 'USD' },
     { title: 'Metro Transit Pass', category: 'transport', type: 'expense', amount: 35, currency: 'USD' },
     { title: 'Tesla Supercharging', category: 'transport', type: 'expense', amount: 18.5, currency: 'USD' },
     { title: 'Tesla Monthly Auto Loan', category: 'transport', type: 'expense', amount: 480, currency: 'USD' },
@@ -885,6 +960,10 @@ const AUTOCOMPLETE_PRESETS = {
     { title: '好市多衛生紙與洗衣精', category: 'household', type: 'expense', amount: 890, currency: 'TWD' },
     { title: '日本東京機票訂位', category: 'travel', type: 'expense', amount: 13500, currency: 'TWD' },
     { title: 'Uniqlo 保暖發熱衣', category: 'apparel', type: 'expense', amount: 990, currency: 'TWD' },
+    { title: '剪頭髮', category: 'apparel', type: 'expense', amount: 500, currency: 'TWD' },
+    { title: '洗頭護髮', category: 'apparel', type: 'expense', amount: 300, currency: 'TWD' },
+    { title: '買紀念品 / 生活選物', category: 'goods', type: 'expense', amount: 600, currency: 'TWD' },
+    { title: '手工皂 / 精油 / 收納包', category: 'goods', type: 'expense', amount: 450, currency: 'TWD' },
     { title: '中油加油', category: 'transport', type: 'expense', amount: 150, currency: 'TWD' },
     { title: 'Tesla 特斯拉超充站充電', category: 'transport', type: 'expense', amount: 380, currency: 'TWD' },
     { title: '國道 eTag 通行費', category: 'transport', type: 'expense', amount: 500, currency: 'TWD' },
@@ -967,12 +1046,108 @@ function loadInitialFxRates() {
   return merged;
 }
 
+const CUSTOM_CATEGORY_EMOJIS = [
+  '💇', '✂️', '💆', '💅', '🎁', '🛍️', '💐',
+  '🐾', '🐱', '🐶', '🏋️', '🏊', '🚴', '👶',
+  '🎸', '🎨', '🪴', '📷', '🛡️', '❤️', '🏷️'
+];
+
+const CUSTOM_CATEGORY_COLORS = [
+  '#F47B89', '#E87082', '#F0945D', '#E5A826', '#F7C343',
+  '#4EB896', '#4DB6AC', '#4B9AE8', '#6E8CA0', '#8B7EB8'
+];
+
+function hexToRgba(hex, alpha = 0.15) {
+  if (typeof hex !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(hex)) {
+    return `rgba(110, 140, 160, ${alpha})`;
+  }
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function sanitizeCustomCategory(raw, type = 'expense') {
+  if (!raw || typeof raw !== 'object') return null;
+  const builtInIds = new Set([
+    ...CATEGORIES.expense.map(c => c.id),
+    ...CATEGORIES.income.map(c => c.id)
+  ]);
+  const rawName = typeof raw.name === 'string'
+    ? raw.name.trim()
+    : (raw.name && typeof raw.name === 'object' ? String(raw.name['zh-TW'] || raw.name.en || '').trim() : '');
+  if (!rawName) return null;
+  const cleanName = rawName.slice(0, 24);
+  let cleanId = typeof raw.id === 'string' ? raw.id.trim() : '';
+  if (!cleanId || builtInIds.has(cleanId)) {
+    cleanId = generateId('custom_cat');
+  }
+  const cleanIcon = typeof raw.icon === 'string' && raw.icon.trim()
+    ? raw.icon.trim().slice(0, 8)
+    : '🏷️';
+  const cleanColor = typeof raw.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(raw.color.trim())
+    ? raw.color.trim()
+    : '#6E8CA0';
+  return {
+    id: cleanId,
+    name: cleanName,
+    icon: cleanIcon,
+    color: cleanColor,
+    bg: hexToRgba(cleanColor, 0.15),
+    isCustom: true,
+    type: type === 'income' ? 'income' : 'expense'
+  };
+}
+
+function sanitizeCustomCategories(raw) {
+  const result = { expense: [], income: [] };
+  if (!raw || typeof raw !== 'object') return result;
+  ['expense', 'income'].forEach(type => {
+    if (!Array.isArray(raw[type])) return;
+    const seen = new Set();
+    raw[type].forEach(item => {
+      const clean = sanitizeCustomCategory(item, type);
+      if (clean && !seen.has(clean.id)) {
+        seen.add(clean.id);
+        result[type].push(clean);
+      }
+    });
+  });
+  return result;
+}
+
+function loadInitialCustomCategories() {
+  try {
+    const saved = localStorage.getItem(CUSTOM_CATEGORIES_KEY);
+    if (!saved) return { expense: [], income: [] };
+    return sanitizeCustomCategories(JSON.parse(saved));
+  } catch (e) {
+    console.warn('Failed to parse custom categories:', e);
+    return { expense: [], income: [] };
+  }
+}
+
+function getCategoriesForType(type) {
+  const t = type === 'income' ? 'income' : 'expense';
+  const builtIn = CATEGORIES[t] || CATEGORIES.expense;
+  const custom = (state && state.customCategories && Array.isArray(state.customCategories[t]))
+    ? state.customCategories[t]
+    : [];
+  return [...builtIn, ...custom];
+}
+
+function setCustomCategories(raw) {
+  state.customCategories = sanitizeCustomCategories(raw);
+  return state.customCategories;
+}
+
 // App State
 let state = {
   lang: localStorage.getItem(LANG_KEY) || 'en', // Default to English as requested
   palette: localStorage.getItem(PALETTE_KEY) || 'sage', // Default to classic Morandi Sage
   transactions: loadInitialData(STORAGE_KEY, DEMO_TRANSACTIONS),
   recurring: loadInitialData(RECURRING_KEY, DEMO_RECURRING),
+  customCategories: loadInitialCustomCategories(),
   currency: CURRENCIES[localStorage.getItem(CURRENCY_KEY)] ? localStorage.getItem(CURRENCY_KEY) : 'USD',
   fxRates: loadInitialFxRates(),
   fxUpdatedAt: localStorage.getItem(FX_UPDATED_AT_KEY) || null,
@@ -984,7 +1159,11 @@ let state = {
   selectedCategory: 'food',
   chartType: 'expense',
   modalIsRecurring: false,
-  isKeypadVisible: false
+  isKeypadVisible: false,
+  customCatModalType: 'expense',
+  customCatSelectedIcon: '🏷️',
+  customCatSelectedColor: '#4EB896',
+  customCatReturnToAddModal: false
 };
 
 let modalRecDayTouched = false;
@@ -1215,25 +1394,45 @@ function resolveItemIcon(category, title, fallbackIcon = '✨') {
     return '💻';
   }
 
+  // Shopping & Goods (souvenirs, lifestyle goods, pouches, charms, soaps, essential oils, gifts)
+  if (category === 'goods' || (!['shopping', 'travel', 'household', 'apparel'].includes(category) && /souvenir|omiyage|gift|present|bouquet|essential oil|pouch|keychain|紀念品|記念品|伴手禮|名產|土產|禮物|送禮|禮盒|紅包|禮金|花束|手工皂|精油|香氛|收納包|吊飾|鑰匙圈/.test(t))) {
+    if (/red envelope|紅包|禮金/.test(t)) return '🧧';
+    if (/bouquet|flower|花束|鮮花/.test(t)) return '💐';
+    if (/handmade soap|手工皂|香皂/.test(t)) return '🧼';
+    if (/essential oil|aroma|candle|diffuser|精油|香氛|蠟燭|擴香/.test(t)) return '🕯️';
+    if (/hat|beanie|cap|scarf|毛帽|帽子|圍巾/.test(t)) return '🧢';
+    if (/pouch|bag|tote|wallet|收納包|化妝包|零錢包|提袋/.test(t)) return '👜';
+    if (/charm|keychain|strap|吊飾|鑰匙圈|掛飾/.test(t)) return '🎀';
+    if (/souvenir|omiyage|gift|present|紀念品|記念品|伴手禮|禮物|送禮|禮盒/.test(t)) return '🎁';
+    return '🛍️';
+  }
+
+  // Personal Care & Salon keywords (haircut, hair wash, spa, massage, manicure)
+  if (!['shopping', 'travel', 'household', 'goods'].includes(category) && /haircut|hair wash|barber|salon|massage|spa|manicure|pedicure|facial|剪頭髮|剪髮|理髮|洗頭|美髮|燙髮|染髮|護髮|美甲|美睫|修眉|按摩|做臉/.test(t)) {
+    if (/manicure|pedicure|nail|美甲|美睫/.test(t)) return '💅';
+    if (/hair wash|massage|spa|facial|洗頭|護髮|按摩|做臉/.test(t) && !/haircut|剪頭髮|剪髮|理髮/.test(t)) return '💆';
+    return '✂️';
+  }
+
   // Household & Daily Essentials
-  if (category === 'household' || (!['shopping', 'travel'].includes(category) && /tissue|shampoo|soap|detergent|towel|clean|toilet|toothpaste|衛生紙|洗髮|沐浴|洗衣精|洗碗精|清潔劑|牙膏|毛巾|垃圾袋|掃具|日用品/.test(t))) {
+  if (category === 'household' || (!['shopping', 'travel', 'goods'].includes(category) && /tissue|shampoo|soap|detergent|towel|clean|toilet|toothpaste|衛生紙|洗髮|沐浴|洗衣精|洗碗精|清潔劑|牙膏|毛巾|垃圾袋|掃具|日用品/.test(t))) {
     return '🧻';
   }
 
-  // Apparel & Beauty / Personal Care
-  if (category === 'apparel' || (!['shopping', 'travel'].includes(category) && /clothes|clothing|shirt|pants|dress|shoes|jacket|uniqlo|zara|cosmetic|skincare|makeup|haircut|salon|beauty|衣服|服飾|褲|洋裝|外套|鞋|保養品|化妝|彩妝|防曬|面霜|口紅|剪髮|理髮|美甲|染髮/.test(t))) {
+  // Apparel & Care (clothes, hats, beauty, skincare, personal care)
+  if (category === 'apparel' || (!['shopping', 'travel', 'goods'].includes(category) && /clothes|clothing|shirt|pants|dress|shoes|jacket|hat|beanie|uniqlo|zara|cosmetic|skincare|makeup|beauty|衣服|服飾|褲|洋裝|外套|鞋|毛帽|帽子|保養品|化妝|彩妝|防曬|面霜|口紅/.test(t))) {
     if (/cosmetic|skincare|makeup|beauty|保養|化妝|彩妝|口紅|乳液|精華|防曬/.test(t)) return '💄';
-    if (/haircut|salon|barber|剪髮|理髮|美髮|美甲|燙髮|染髮/.test(t)) return '✂️';
+    if (/hat|beanie|cap|scarf|毛帽|帽子|圍巾/.test(t)) return '🧢';
     return '👗';
   }
 
   // Groceries & Fresh Cooking Ingredients
-  if (category === 'groceries' || (!['shopping', 'apparel', 'household', 'travel'].includes(category) && /grocery|market|supermarket|vegetable|fruit|meat|seafood|cooking|食材|買菜|生鮮|蔬菜|水果|全聯|家樂福|好市多|costco|px mart|大潤發|愛買|菜市場|傳統市場|肉品|海鮮/.test(t))) {
+  if (category === 'groceries' || (!['shopping', 'apparel', 'household', 'travel', 'goods'].includes(category) && /grocery|market|supermarket|vegetable|fruit|meat|seafood|cooking|食材|買菜|生鮮|蔬菜|水果|全聯|家樂福|好市多|costco|px mart|大潤發|愛買|菜市場|傳統市場|肉品|海鮮/.test(t))) {
     return '🛒';
   }
 
   // Food & Meals
-  if (category === 'food' || (!['travel', 'groceries', 'household', 'apparel', 'taxes', 'shopping', 'housing'].includes(category) && !/飯店|旅館|民宿|住宿/.test(t) && /food|meal|dinner|lunch|breakfast|brunch|burger|sandwich|pizza|sushi|ramen|noodle|pasta|steak|rice|bento|salad|snack|restaurant|餐|飯|麵|午餐|晚餐|早餐|早午餐|聚餐|便當|火鍋|壽司|拉麵|牛排|披薩|漢堡|炸雞|水餃|夜市|小吃/.test(t))) {
+  if (category === 'food' || (!['travel', 'groceries', 'household', 'apparel', 'taxes', 'shopping', 'housing', 'goods'].includes(category) && !/飯店|旅館|民宿|住宿/.test(t) && /food|meal|dinner|lunch|breakfast|brunch|burger|sandwich|pizza|sushi|ramen|noodle|pasta|steak|rice|bento|salad|snack|restaurant|餐|飯|麵|午餐|晚餐|早餐|早午餐|聚餐|便當|火鍋|壽司|拉麵|牛排|披薩|漢堡|炸雞|水餃|夜市|小吃/.test(t))) {
     if (/burger|hamburger|漢堡|麥當勞|肯德基|fast food/.test(t)) return '🍔';
     if (/noodle|ramen|pasta|spaghetti|麵|拉麵|義大利麵|牛肉麵/.test(t)) return '🍜';
     if (/pizza|披薩|比薩/.test(t)) return '🍕';
@@ -1312,10 +1511,12 @@ function resolveItemIcon(category, title, fallbackIcon = '✨') {
 }
 
 function getCategoryMeta(type, catId, title = '') {
-  const list = CATEGORIES[type] || CATEGORIES.expense;
+  const list = getCategoriesForType(type);
   const found = list.find(c => c.id === catId);
   const baseIcon = found ? found.icon : '✨';
-  const resolvedIcon = title ? resolveItemIcon(catId, title, baseIcon) : baseIcon;
+  const resolvedIcon = (found && found.isCustom)
+    ? baseIcon
+    : (title ? resolveItemIcon(catId, title, baseIcon) : baseIcon);
   if (found) {
     return {
       ...found,
@@ -1721,6 +1922,7 @@ function getAutocompleteSuggestions(query) {
 function persistData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.transactions));
   localStorage.setItem(RECURRING_KEY, JSON.stringify(state.recurring));
+  localStorage.setItem(CUSTOM_CATEGORIES_KEY, JSON.stringify(state.customCategories));
   localStorage.setItem(CURRENCY_KEY, state.currency);
   localStorage.setItem(LANG_KEY, state.lang);
   render();
@@ -1817,16 +2019,23 @@ function applyLanguage() {
   const recSubmitBtn = document.getElementById('rec-submit-btn');
   if (recSubmitBtn) recSubmitBtn.textContent = isEditingRec ? dict.updateRecurringBtn : dict.addRecurringBtn;
 
+  const recFormEl = document.getElementById('recurring-form');
+  const isRecFormOpen = Boolean(recFormEl && recFormEl.classList && typeof recFormEl.classList.contains === 'function' && !recFormEl.classList.contains('hidden'));
+  const recToggleBtn = document.getElementById('rec-toggle-form-btn');
+  if (recToggleBtn) recToggleBtn.textContent = isRecFormOpen ? dict.recToggleHideBtn : dict.recToggleAddBtn;
+
   updateRecCategoryOptions();
 
   // Dynamic Settings sections
   renderPaletteSelectorUI();
   renderFxRatesUI();
+  updateCustomCatSettingsCount();
   updateGoogleDriveStatusUI();
   updateSafetySnapshotUI();
 
   // Re-render UI components with localized text
   renderCategoryPicker();
+  renderCustomCategoriesUI();
   render();
   renderRecurringList();
 }
@@ -3076,9 +3285,12 @@ function initEvents() {
       lastFocusedBeforeModal = document.activeElement;
     }
     cancelEditRecurring();
+    setRecurringFormVisible(state.recurring.length === 0);
     renderRecurringList();
     recModal.classList.remove('hidden');
     recModal.classList.add('flex');
+    const bodyEl = document.getElementById('rec-modal-body');
+    if (bodyEl) bodyEl.scrollTop = 0;
   };
   const closeRecModal = () => {
     cancelEditRecurring();
@@ -3092,6 +3304,80 @@ function initEvents() {
 
   document.getElementById('open-recurring-modal-btn').addEventListener('click', openRecModal);
   document.getElementById('close-recurring-modal-btn').addEventListener('click', closeRecModal);
+
+  const recToggleFormBtn = document.getElementById('rec-toggle-form-btn');
+  if (recToggleFormBtn) {
+    recToggleFormBtn.addEventListener('click', () => {
+      const formEl = document.getElementById('recurring-form');
+      const isHidden = !formEl || formEl.classList.contains('hidden');
+      if (isHidden) {
+        cancelEditRecurring({ keepOpen: true });
+        setRecurringFormVisible(true, { scrollIntoView: true });
+        const titleInputEl = document.getElementById('rec-title');
+        if (titleInputEl) setTimeout(() => titleInputEl.focus(), 50);
+      } else {
+        cancelEditRecurring();
+        setRecurringFormVisible(false);
+      }
+    });
+  }
+
+  // Custom Categories Modal Event Listeners
+  const modalManageCatBtn = document.getElementById('modal-manage-cat-btn');
+  if (modalManageCatBtn) {
+    modalManageCatBtn.addEventListener('click', () => {
+      openCustomCategoryModal(state.modalType, { selectIntoAddModal: true });
+    });
+  }
+
+  const settingsOpenCatBtn = document.getElementById('settings-open-cat-btn');
+  if (settingsOpenCatBtn) {
+    settingsOpenCatBtn.addEventListener('click', () => {
+      openCustomCategoryModal('expense', { selectIntoAddModal: false });
+    });
+  }
+
+  const closeCustomCatBtn = document.getElementById('close-custom-cat-modal-btn');
+  if (closeCustomCatBtn) {
+    closeCustomCatBtn.addEventListener('click', closeCustomCategoryModal);
+  }
+
+  const customCatModalEl = document.getElementById('custom-category-modal');
+  if (customCatModalEl) {
+    customCatModalEl.addEventListener('click', (e) => {
+      if (e.target === customCatModalEl) closeCustomCategoryModal();
+    });
+  }
+
+  const customCatTabExp = document.getElementById('custom-cat-tab-expense');
+  if (customCatTabExp) {
+    customCatTabExp.addEventListener('click', () => setCustomCatModalType('expense'));
+  }
+
+  const customCatTabInc = document.getElementById('custom-cat-tab-income');
+  if (customCatTabInc) {
+    customCatTabInc.addEventListener('click', () => setCustomCatModalType('income'));
+  }
+
+  const customCatIconInput = document.getElementById('custom-cat-icon-input');
+  if (customCatIconInput) {
+    customCatIconInput.addEventListener('input', (e) => {
+      const val = (e.target.value || '').trim();
+      state.customCatSelectedIcon = val || '🏷️';
+      updateCustomCatPreview();
+      highlightCustomCatEmojiSelection();
+    });
+  }
+
+  const customCatCancelBtn = document.getElementById('custom-cat-cancel-edit-btn');
+  if (customCatCancelBtn) {
+    customCatCancelBtn.addEventListener('click', cancelEditCustomCategory);
+  }
+
+  const customCatForm = document.getElementById('custom-category-form');
+  if (customCatForm) {
+    customCatForm.addEventListener('submit', handleCustomCategorySubmit);
+  }
 
   const addModalEl = document.getElementById('add-modal');
   if (addModalEl) {
@@ -3141,7 +3427,10 @@ function initEvents() {
   // Recurring Cancel Edit Button
   const recCancelBtn = document.getElementById('rec-cancel-edit-btn');
   if (recCancelBtn) {
-    recCancelBtn.addEventListener('click', cancelEditRecurring);
+    recCancelBtn.addEventListener('click', () => {
+      cancelEditRecurring();
+      setRecurringFormVisible(false);
+    });
   }
 
   // Global Escape key handler to close active modals or autocomplete
@@ -3150,6 +3439,11 @@ function initEvents() {
       const confirmModal = document.getElementById('confirm-modal');
       if (confirmModal && !confirmModal.classList.contains('hidden')) {
         resolveConfirmDialog(false);
+        return;
+      }
+      const customCatModal = document.getElementById('custom-category-modal');
+      if (customCatModal && !customCatModal.classList.contains('hidden')) {
+        closeCustomCategoryModal();
         return;
       }
       const autocompleteList = document.getElementById('autocomplete-list');
@@ -3197,6 +3491,7 @@ function initEvents() {
       lastFocusedBeforeModal = document.activeElement;
     }
     renderFxRatesUI();
+    updateCustomCatSettingsCount();
     updateGoogleDriveStatusUI();
     updateSafetySnapshotUI();
     checkGoogleDriveSyncStatus();
@@ -3594,37 +3889,456 @@ function setModalRecurring(isRecurring) {
 function renderCategoryPicker() {
   const container = document.getElementById('category-grid');
   if (!container) return;
-  const list = CATEGORIES[state.modalType];
+  const list = getCategoriesForType(state.modalType);
+  const dict = I18N[state.lang] || I18N.en;
 
   if (!list.some(c => c.id === state.selectedCategory)) {
     state.selectedCategory = list[0].id;
   }
 
-  container.innerHTML = list.map(cat => {
+  const categoryButtonsHtml = list.map(cat => {
     const isSelected = cat.id === state.selectedCategory;
     const catName = getCategoryName(cat);
     return `
-      <button type="button" class="category-btn flex flex-col items-center justify-center p-1.5 sm:p-2 min-h-[66px] sm:min-h-[72px] rounded-xl sm:rounded-2xl border transition ${
+      <button type="button" class="category-btn flex flex-col items-center justify-center p-1.5 sm:p-2 min-h-[66px] sm:min-h-[72px] rounded-xl sm:rounded-2xl border transition cursor-pointer ${
         isSelected 
           ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50 shadow-sm ring-2 ring-indigo-500/20' 
           : 'border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
-      }" data-cat="${cat.id}">
-        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-base sm:text-lg mb-1 shrink-0" style="background:${cat.bg}">${cat.icon}</span>
-        <span class="text-[10px] sm:text-[11px] font-medium text-slate-700 dark:text-slate-200 text-center leading-tight break-words line-clamp-2 max-w-full px-0.5">${catName}</span>
+      }" data-cat="${escapeHtml(cat.id)}">
+        <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-base sm:text-lg mb-1 shrink-0" style="background:${escapeHtml(cat.bg)}">${escapeHtml(cat.icon)}</span>
+        <span class="text-[10px] sm:text-[11px] font-medium text-slate-700 dark:text-slate-200 text-center leading-tight break-words line-clamp-2 max-w-full px-0.5">${escapeHtml(catName)}</span>
       </button>
     `;
   }).join('');
 
-  container.querySelectorAll('.category-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      selectCategory(btn.getAttribute('data-cat'));
+  const addCustomTileHtml = `
+    <button type="button" class="custom-cat-add-tile pf-dashed-btn flex flex-col items-center justify-center p-1.5 sm:p-2 min-h-[66px] sm:min-h-[72px] rounded-xl sm:rounded-2xl border border-indigo-200 dark:border-indigo-800/60 bg-indigo-50/70 dark:bg-indigo-950/40 hover:bg-indigo-50 dark:hover:bg-indigo-900/60 transition cursor-pointer">
+      <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-base sm:text-lg mb-1 shrink-0 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 font-bold">+</span>
+      <span class="text-[10px] sm:text-[11px] font-bold text-indigo-600 dark:text-indigo-400 text-center leading-tight break-words line-clamp-2 max-w-full px-0.5">${escapeHtml(dict.customCatAddTile)}</span>
+    </button>
+  `;
+
+  container.innerHTML = categoryButtonsHtml + addCustomTileHtml;
+
+  if (typeof container.querySelectorAll === 'function') {
+    container.querySelectorAll('.category-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectCategory(btn.getAttribute('data-cat'));
+      });
     });
-  });
+
+    const addTile = container.querySelector && container.querySelector('.custom-cat-add-tile');
+    if (addTile) {
+      addTile.addEventListener('click', () => {
+        openCustomCategoryModal(state.modalType, { selectIntoAddModal: true });
+      });
+    }
+  }
 }
 
 function selectCategory(catId) {
   state.selectedCategory = catId;
   renderCategoryPicker();
+}
+
+// ================= CUSTOM CATEGORIES CONTROLLER =================
+function updateCustomCatSettingsCount() {
+  const countEl = document.getElementById('settings-custom-cat-count');
+  if (!countEl) return;
+  const total = (state.customCategories.expense?.length || 0) + (state.customCategories.income?.length || 0);
+  countEl.textContent = String(total);
+}
+
+function updateCustomCatPreview() {
+  const previewEl = document.getElementById('custom-cat-preview-icon');
+  if (!previewEl) return;
+  previewEl.textContent = state.customCatSelectedIcon || '🏷️';
+  if (previewEl.style) {
+    previewEl.style.background = hexToRgba(state.customCatSelectedColor || '#4EB896', 0.15);
+  }
+}
+
+function highlightCustomCatEmojiSelection() {
+  const picker = document.getElementById('custom-cat-emoji-picker');
+  if (!picker || typeof picker.querySelectorAll !== 'function') return;
+  picker.querySelectorAll('.custom-emoji-btn').forEach(btn => {
+    const isActive = btn.getAttribute('data-emoji') === state.customCatSelectedIcon;
+    btn.className = isActive
+      ? 'custom-emoji-btn w-9 h-9 rounded-xl flex items-center justify-center text-base border border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50 ring-2 ring-indigo-500/20 transition cursor-pointer'
+      : 'custom-emoji-btn w-9 h-9 rounded-xl flex items-center justify-center text-base border border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition cursor-pointer';
+  });
+}
+
+function renderCustomCatPickers() {
+  const emojiPicker = document.getElementById('custom-cat-emoji-picker');
+  if (emojiPicker) {
+    emojiPicker.innerHTML = CUSTOM_CATEGORY_EMOJIS.map(emoji => {
+      const isActive = emoji === state.customCatSelectedIcon;
+      return `
+        <button type="button" data-emoji="${escapeHtml(emoji)}" class="custom-emoji-btn w-9 h-9 rounded-xl flex items-center justify-center text-base border transition cursor-pointer ${
+          isActive
+            ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/50 ring-2 ring-indigo-500/20'
+            : 'border-slate-200/80 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700'
+        }">${escapeHtml(emoji)}</button>
+      `;
+    }).join('');
+    if (typeof emojiPicker.querySelectorAll === 'function') {
+      emojiPicker.querySelectorAll('.custom-emoji-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const emoji = btn.getAttribute('data-emoji') || '🏷️';
+          state.customCatSelectedIcon = emoji;
+          const iconInput = document.getElementById('custom-cat-icon-input');
+          if (iconInput) iconInput.value = emoji;
+          updateCustomCatPreview();
+          highlightCustomCatEmojiSelection();
+        });
+      });
+    }
+  }
+
+  const colorPicker = document.getElementById('custom-cat-color-picker');
+  if (colorPicker) {
+    colorPicker.innerHTML = CUSTOM_CATEGORY_COLORS.map(hex => {
+      const isActive = hex.toLowerCase() === (state.customCatSelectedColor || '').toLowerCase();
+      return `
+        <button type="button" data-color="${escapeHtml(hex)}" aria-label="${escapeHtml(hex)}"
+                class="custom-color-btn pf-color-swatch ${isActive ? 'is-active' : ''}"
+                style="background-color: ${escapeHtml(hex)}"></button>
+      `;
+    }).join('');
+    if (typeof colorPicker.querySelectorAll === 'function') {
+      colorPicker.querySelectorAll('.custom-color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hex = btn.getAttribute('data-color') || '#4EB896';
+          state.customCatSelectedColor = hex;
+          updateCustomCatPreview();
+          renderCustomCatPickers();
+        });
+      });
+    }
+  }
+
+  updateCustomCatPreview();
+}
+
+function setCustomCatModalType(type) {
+  state.customCatModalType = type === 'income' ? 'income' : 'expense';
+  cancelEditCustomCategory();
+  renderCustomCategoriesUI();
+}
+
+function cancelEditCustomCategory() {
+  const dict = I18N[state.lang] || I18N.en;
+  const editIdEl = document.getElementById('custom-cat-edit-id');
+  if (editIdEl) editIdEl.value = '';
+  const nameEl = document.getElementById('custom-cat-name');
+  if (nameEl) nameEl.value = '';
+  state.customCatSelectedIcon = '🏷️';
+  state.customCatSelectedColor = state.customCatModalType === 'income' ? '#4EB896' : '#F47B89';
+  const iconInput = document.getElementById('custom-cat-icon-input');
+  if (iconInput) iconInput.value = state.customCatSelectedIcon;
+
+  const headingEl = document.getElementById('custom-cat-form-heading');
+  if (headingEl) headingEl.textContent = dict.customCatFormNew;
+  const submitEl = document.getElementById('custom-cat-submit-btn');
+  if (submitEl) submitEl.textContent = dict.customCatSubmitAdd;
+  const cancelBtn = document.getElementById('custom-cat-cancel-edit-btn');
+  if (cancelBtn) cancelBtn.classList.add('hidden');
+
+  renderCustomCatPickers();
+}
+
+function startEditCustomCategory(type, id) {
+  const list = state.customCategories[type] || [];
+  const cat = list.find(c => c.id === id);
+  if (!cat) return;
+  const dict = I18N[state.lang] || I18N.en;
+
+  const editIdEl = document.getElementById('custom-cat-edit-id');
+  if (editIdEl) editIdEl.value = cat.id;
+  const nameEl = document.getElementById('custom-cat-name');
+  if (nameEl) nameEl.value = cat.name;
+  state.customCatSelectedIcon = cat.icon || '🏷️';
+  state.customCatSelectedColor = cat.color || '#4EB896';
+  const iconInput = document.getElementById('custom-cat-icon-input');
+  if (iconInput) iconInput.value = state.customCatSelectedIcon;
+
+  const headingEl = document.getElementById('custom-cat-form-heading');
+  if (headingEl) headingEl.textContent = dict.customCatFormEdit;
+  const submitEl = document.getElementById('custom-cat-submit-btn');
+  if (submitEl) submitEl.textContent = dict.customCatSubmitUpdate;
+  const cancelBtn = document.getElementById('custom-cat-cancel-edit-btn');
+  if (cancelBtn) cancelBtn.classList.remove('hidden');
+
+  renderCustomCatPickers();
+  const bodyEl = document.getElementById('custom-cat-modal-body');
+  if (bodyEl) bodyEl.scrollTop = 0;
+  if (nameEl && typeof nameEl.focus === 'function') nameEl.focus();
+}
+
+function getCustomCategoryUsageCount(type, catId) {
+  const txCount = state.transactions.filter(t => t.type === type && t.category === catId).length;
+  const recCount = state.recurring.filter(r => r.type === type && r.category === catId).length;
+  return txCount + recCount;
+}
+
+async function handleDeleteCustomCategory(type, id) {
+  const list = state.customCategories[type] || [];
+  const idx = list.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  const targetCat = list[idx];
+  const dict = I18N[state.lang] || I18N.en;
+  const fallbackId = type === 'income' ? 'other_inc' : 'other_exp';
+  const fallbackName = getCategoryMeta(type, fallbackId).name;
+  const usageCount = getCustomCategoryUsageCount(type, id);
+
+  if (usageCount > 0) {
+    const confirmed = await showConfirmDialog({
+      title: dict.customCatDeleteTitle,
+      message: dict.customCatDeleteConfirm(targetCat.name, usageCount, fallbackName),
+      confirmLabel: dict.deleteTxBtn,
+      danger: true
+    });
+    if (!confirmed) return;
+  }
+
+  const affectedTxIds = [];
+  const affectedRecIds = [];
+  state.transactions.forEach(t => {
+    if (t.type === type && t.category === id) {
+      affectedTxIds.push(t.id);
+      t.category = fallbackId;
+    }
+  });
+  state.recurring.forEach(r => {
+    if (r.type === type && r.category === id) {
+      affectedRecIds.push(r.id);
+      r.category = fallbackId;
+    }
+  });
+
+  if (document.getElementById('custom-cat-edit-id')?.value === id) {
+    cancelEditCustomCategory();
+  }
+  state.customCategories[type] = list.filter(c => c.id !== id);
+  if (state.selectedCategory === id) {
+    state.selectedCategory = fallbackId;
+  }
+
+  persistData();
+  renderCategoryPicker();
+  updateRecCategoryOptions();
+  renderRecurringList();
+  updateCustomCatSettingsCount();
+  renderCustomCategoriesUI();
+
+  showToast(dict.customCatDeletedToast(targetCat.name), {
+    actionLabel: dict.undoBtn,
+    duration: 5000,
+    onAction: () => {
+      if (!state.customCategories[type].some(c => c.id === targetCat.id)) {
+        const insertAt = Math.min(idx, state.customCategories[type].length);
+        state.customCategories[type].splice(insertAt, 0, targetCat);
+        const txSet = new Set(affectedTxIds);
+        const recSet = new Set(affectedRecIds);
+        state.transactions.forEach(t => {
+          if (txSet.has(t.id)) t.category = targetCat.id;
+        });
+        state.recurring.forEach(r => {
+          if (recSet.has(r.id)) r.category = targetCat.id;
+        });
+        persistData();
+        renderCategoryPicker();
+        updateRecCategoryOptions();
+        renderRecurringList();
+        updateCustomCatSettingsCount();
+        renderCustomCategoriesUI();
+        showToast((I18N[state.lang] || I18N.en).restoredToast, { variant: 'success', duration: 2000 });
+      }
+    }
+  });
+}
+
+function handleCustomCategorySubmit(e) {
+  e.preventDefault();
+  const dict = I18N[state.lang] || I18N.en;
+  const type = state.customCatModalType === 'income' ? 'income' : 'expense';
+  const editId = (document.getElementById('custom-cat-edit-id')?.value || '').trim();
+  const nameInput = document.getElementById('custom-cat-name');
+  const iconInput = document.getElementById('custom-cat-icon-input');
+  const name = (nameInput?.value || '').trim().slice(0, 24);
+  const icon = (iconInput?.value || state.customCatSelectedIcon || '🏷️').trim().slice(0, 8) || '🏷️';
+  const color = /^#[0-9a-fA-F]{6}$/.test(state.customCatSelectedColor || '') ? state.customCatSelectedColor : '#4EB896';
+
+  if (!name) {
+    showToast(dict.customCatNameRequired, { variant: 'error' });
+    if (nameInput && typeof nameInput.focus === 'function') nameInput.focus();
+    return;
+  }
+
+  const lowerName = name.toLowerCase();
+  const allCats = getCategoriesForType(type);
+  const duplicate = allCats.some(c => {
+    if (editId && c.id === editId) return false;
+    if (typeof c.name === 'object') {
+      return (c.name.en || '').toLowerCase() === lowerName || (c.name['zh-TW'] || '').toLowerCase() === lowerName;
+    }
+    return String(c.name || '').toLowerCase() === lowerName;
+  });
+  if (duplicate) {
+    showToast(dict.customCatDuplicateName, { variant: 'error' });
+    return;
+  }
+
+  let createdId = null;
+  if (editId) {
+    const idx = state.customCategories[type].findIndex(c => c.id === editId);
+    if (idx !== -1) {
+      state.customCategories[type][idx] = {
+        ...state.customCategories[type][idx],
+        name,
+        icon,
+        color,
+        bg: hexToRgba(color, 0.15)
+      };
+    }
+    showToast(dict.customCatUpdatedToast(name), { variant: 'success' });
+  } else {
+    createdId = generateId('custom_cat');
+    state.customCategories[type].push({
+      id: createdId,
+      name,
+      icon,
+      color,
+      bg: hexToRgba(color, 0.15),
+      isCustom: true,
+      type
+    });
+    showToast(dict.customCatAddedToast(name), { variant: 'success' });
+  }
+
+  persistData();
+  updateCustomCatSettingsCount();
+  updateRecCategoryOptions();
+  renderRecurringList();
+
+  if (createdId && state.customCatReturnToAddModal && type === state.modalType) {
+    state.selectedCategory = createdId;
+    renderCategoryPicker();
+    cancelEditCustomCategory();
+    closeCustomCategoryModal();
+    return;
+  }
+
+  renderCategoryPicker();
+  cancelEditCustomCategory();
+  renderCustomCategoriesUI();
+}
+
+function renderCustomCategoriesUI() {
+  const dict = I18N[state.lang] || I18N.en;
+  const type = state.customCatModalType === 'income' ? 'income' : 'expense';
+  const expTab = document.getElementById('custom-cat-tab-expense');
+  const incTab = document.getElementById('custom-cat-tab-income');
+
+  if (expTab && incTab) {
+    if (type === 'expense') {
+      expTab.className = 'px-3.5 py-1 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-rose-500 shadow-sm transition cursor-pointer';
+      incTab.className = 'px-3.5 py-1 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer';
+    } else {
+      incTab.className = 'px-3.5 py-1 rounded-xl text-xs font-bold bg-white dark:bg-slate-700 text-emerald-500 shadow-sm transition cursor-pointer';
+      expTab.className = 'px-3.5 py-1 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer';
+    }
+  }
+
+  const isEditing = Boolean(document.getElementById('custom-cat-edit-id')?.value);
+  const headingEl = document.getElementById('custom-cat-form-heading');
+  if (headingEl) headingEl.textContent = isEditing ? dict.customCatFormEdit : dict.customCatFormNew;
+  const submitEl = document.getElementById('custom-cat-submit-btn');
+  if (submitEl) submitEl.textContent = isEditing ? dict.customCatSubmitUpdate : dict.customCatSubmitAdd;
+
+  renderCustomCatPickers();
+
+  const list = state.customCategories[type] || [];
+  const countLabel = document.getElementById('custom-cat-count-label');
+  if (countLabel) countLabel.textContent = dict.customCatCount(list.length);
+
+  const listEl = document.getElementById('custom-categories-list');
+  if (!listEl) return;
+
+  if (list.length === 0) {
+    listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">${escapeHtml(dict.customCatEmpty)}</p>`;
+    return;
+  }
+
+  listEl.innerHTML = list.map(cat => {
+    const usageCount = getCustomCategoryUsageCount(type, cat.id);
+    const usageText = usageCount > 0 ? dict.customCatUsedCount(usageCount) : dict.customCatUnused;
+    const safeId = escapeHtml(cat.id);
+    return `
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200/60 dark:border-slate-700/60 hover:border-indigo-300 dark:hover:border-indigo-700 transition">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-sm shrink-0" style="background:${escapeHtml(cat.bg)}">${escapeHtml(cat.icon)}</span>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(cat.name)}</div>
+            <div class="text-[10px] text-slate-400 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${escapeHtml(cat.color)}"></span>
+              <span>${escapeHtml(usageText)}</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" class="edit-custom-cat-btn p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-slate-700 transition cursor-pointer"
+                  data-id="${safeId}" title="${escapeHtml(dict.editTxBtn)}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+          </button>
+          <button type="button" class="delete-custom-cat-btn p-1.5 text-slate-400 hover:text-rose-500 rounded-lg hover:bg-rose-50 dark:hover:bg-slate-700 transition cursor-pointer"
+                  data-id="${safeId}" title="${escapeHtml(dict.deleteTxBtn)}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (typeof listEl.querySelectorAll === 'function') {
+    listEl.querySelectorAll('.edit-custom-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        startEditCustomCategory(type, btn.getAttribute('data-id'));
+      });
+    });
+    listEl.querySelectorAll('.delete-custom-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        handleDeleteCustomCategory(type, btn.getAttribute('data-id'));
+      });
+    });
+  }
+}
+
+function openCustomCategoryModal(initialType = 'expense', { selectIntoAddModal = false } = {}) {
+  const modal = document.getElementById('custom-category-modal');
+  if (!modal) return;
+  state.customCatModalType = initialType === 'income' ? 'income' : 'expense';
+  state.customCatReturnToAddModal = Boolean(selectIntoAddModal);
+  cancelEditCustomCategory();
+  renderCustomCategoriesUI();
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  const bodyEl = document.getElementById('custom-cat-modal-body');
+  if (bodyEl) bodyEl.scrollTop = 0;
+  const nameInput = document.getElementById('custom-cat-name');
+  if (nameInput && typeof nameInput.focus === 'function') {
+    setTimeout(() => nameInput.focus(), 60);
+  }
+}
+
+function closeCustomCategoryModal() {
+  const modal = document.getElementById('custom-category-modal');
+  if (!modal) return;
+  cancelEditCustomCategory();
+  state.customCatReturnToAddModal = false;
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
 }
 
 function getDueRecurringOccurrences(
@@ -3724,15 +4438,35 @@ function applyAllDueRecurring() {
   checkDueRecurring();
 }
 
+function setRecurringFormVisible(visible, { scrollIntoView = false } = {}) {
+  const formEl = document.getElementById('recurring-form');
+  const toggleBtn = document.getElementById('rec-toggle-form-btn');
+  const dict = I18N[state.lang] || I18N.en;
+  if (formEl) {
+    if (visible) {
+      formEl.classList.remove('hidden');
+    } else {
+      formEl.classList.add('hidden');
+    }
+  }
+  if (toggleBtn) {
+    toggleBtn.textContent = visible ? dict.recToggleHideBtn : dict.recToggleAddBtn;
+  }
+  if (visible && scrollIntoView) {
+    const bodyEl = document.getElementById('rec-modal-body');
+    if (bodyEl) bodyEl.scrollTop = 0;
+  }
+}
+
 function updateRecCategoryOptions(selectedCatId) {
   const recCatSelect = document.getElementById('rec-category');
   if (!recCatSelect) return;
   const type = document.getElementById('rec-type')?.value || 'expense';
-  const list = CATEGORIES[type] || CATEGORIES.expense;
+  const list = getCategoriesForType(type);
 
   recCatSelect.innerHTML = list.map(c => {
     const name = getCategoryName(c);
-    return `<option value="${c.id}">${c.icon} ${name}</option>`;
+    return `<option value="${escapeHtml(c.id)}">${escapeHtml(c.icon)} ${escapeHtml(name)}</option>`;
   }).join('');
 
   if (selectedCatId && list.some(c => c.id === selectedCatId)) {
@@ -3744,6 +4478,8 @@ function startEditRecurring(id) {
   const rule = state.recurring.find(r => r.id === id);
   if (!rule) return;
   const dict = I18N[state.lang] || I18N.en;
+
+  setRecurringFormVisible(true, { scrollIntoView: true });
 
   document.getElementById('rec-edit-id').value = rule.id;
   document.getElementById('rec-title').value = getItemTitle(rule);
@@ -3773,13 +4509,13 @@ function startEditRecurring(id) {
   document.getElementById('rec-title').focus();
 }
 
-function cancelEditRecurring() {
+function cancelEditRecurring({ keepOpen = false } = {}) {
   const dict = I18N[state.lang] || I18N.en;
   const editIdEl = document.getElementById('rec-edit-id');
   if (editIdEl) editIdEl.value = '';
 
   const recForm = document.getElementById('recurring-form');
-  if (recForm) recForm.reset();
+  if (recForm && typeof recForm.reset === 'function') recForm.reset();
 
   updateRecCategoryOptions();
   updateRecScheduleUI('monthly');
@@ -3790,17 +4526,23 @@ function cancelEditRecurring() {
   const recSubmitBtn = document.getElementById('rec-submit-btn');
   if (recSubmitBtn) recSubmitBtn.textContent = dict.addRecurringBtn;
 
-  const cancelBtn = document.getElementById('rec-cancel-edit-btn');
-  if (cancelBtn) cancelBtn.classList.add('hidden');
+  if (!keepOpen && state.recurring.length > 0) {
+    setRecurringFormVisible(false);
+  }
 }
 
 function renderRecurringList() {
   const listEl = document.getElementById('recurring-rules-list');
-  if (!listEl) return;
+  const countBadge = document.getElementById('rec-list-count-badge');
   const dict = I18N[state.lang] || I18N.en;
 
+  if (countBadge) {
+    countBadge.textContent = dict.recListCount(state.recurring.length);
+  }
+  if (!listEl) return;
+
   if (state.recurring.length === 0) {
-    listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${dict.noRecurringRules}</p>`;
+    listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${escapeHtml(dict.noRecurringRules)}</p>`;
     return;
   }
 
@@ -4535,6 +5277,7 @@ function buildBackupPayload() {
     currency: state.currency,
     fxRates: state.fxRates,
     fxUpdatedAt: state.fxUpdatedAt,
+    customCategories: state.customCategories,
     transactions: state.transactions,
     recurring: state.recurring
   };
@@ -4557,6 +5300,7 @@ function saveSafetySnapshot(reason = 'manual') {
       currency: state.currency,
       fxRates: state.fxRates,
       fxUpdatedAt: state.fxUpdatedAt,
+      customCategories: state.customCategories,
       transactions: state.transactions,
       recurring: state.recurring
     };
@@ -4605,6 +5349,9 @@ function applyRestoredData(data, sanitizedTxs, sanitizedRecs, { closeSettings = 
   }
   if (data.fxRates && typeof data.fxRates === 'object') {
     saveFxRates(data.fxRates, typeof data.fxUpdatedAt === 'string' ? data.fxUpdatedAt : null);
+  }
+  if (data.customCategories && typeof data.customCategories === 'object') {
+    setCustomCategories(data.customCategories);
   }
   if (data.language && I18N[data.language]) state.lang = data.language;
   state.isDemo = false;
